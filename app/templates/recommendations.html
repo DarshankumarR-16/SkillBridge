@@ -42,14 +42,14 @@
                         {{ item.match_score }}%
                     </div>
 
-                    <div class="progress mb-3">
-                        <div class="progress-bar"
+                    <div class="progress mb-3" style="height: 18px;">
+                        <div class="progress-bar skill-match-bar"
                              role="progressbar"
+                             data-match-score="{{ item.match_score }}"
                              aria-label="Project skill match"
                              aria-valuenow="{{ item.match_score }}"
                              aria-valuemin="0"
-                             aria-valuemax="100"
-                             data-match-score="{{ item.match_score }}">
+                             aria-valuemax="100">
                             {{ item.match_score }}%
                         </div>
                     </div>
@@ -86,4 +86,19 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".skill-match-bar").forEach(function (bar) {
+        const score = Number(bar.dataset.matchScore);
+
+        const safeScore = Number.isFinite(score)
+            ? Math.min(100, Math.max(0, score))
+            : 0;
+
+        bar.style.width = safeScore + "%";
+    });
+});
+</script>
+
 {% endblock %}

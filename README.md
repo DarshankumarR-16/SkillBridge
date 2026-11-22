@@ -30,7 +30,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 Then open http://127.0.0.1:5000 and http://127.0.0.1:5000/health.
 
 ## Security note
-`.env` is ignored by Git. The fallback secret in `config.py` is only for local development; set a strong random `SECRET_KEY` in `.env` before sharing or deploying the app.
+`.env` is ignored by Git and must not be committed or shared. The application loads `SECRET_KEY` from your local `.env` file and will fail to start if it is missing. Set a strong, unique random `SECRET_KEY` before running or deploying the application.
 
 ## Planned phases
 1. Environment and working Flask page

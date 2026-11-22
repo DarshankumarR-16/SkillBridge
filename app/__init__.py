@@ -15,6 +15,9 @@ def create_app(config_class=Config):
     flask_app = Flask(__name__)
     flask_app.config.from_object(config_class)
 
+    if not flask_app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY is missing. Set it in your .env file.")
+
     # Enable CSRF protection for POST and other state-changing requests.
     csrf.init_app(flask_app)
 

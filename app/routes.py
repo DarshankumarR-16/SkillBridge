@@ -64,20 +64,37 @@ def register():
             )
             db.session.add(user)
 
+
             try:
                 db.session.commit()
             except IntegrityError:
                 db.session.rollback()
-                flash("An account with this email already exists.", "danger")
+                flash(
+                    "An account with this email already exists.",
+                    "danger",
+                )
+
             else:
+                # Preserve the CSRF token when resetting the login session.
+                csrf_token = session.get("csrf_token")
                 session.clear()
+
+                if csrf_token:
+                    session["csrf_token"] = csrf_token
+
                 session["user_id"] = user.id
                 session["user_role"] = user.role
                 session["user_name"] = user.name
-                flash("Registration successful. Welcome to SkillBridge!", "success")
+                flash(
+                    "Registration successful. Welcome to SkillBridge!",
+                    "success",
+                )
                 return redirect(url_for("index"))
 
+
+
     return render_template("register.html")
+
 
 
 @auth.route("/login", methods=["GET", "POST"])
@@ -94,25 +111,44 @@ def login():
         if user and user.is_active and check_password_hash(
             user.password_hash, password
         ):
+            # Preserve the CSRF token while resetting authentication data.
+            csrf_token = session.get("csrf_token")
             session.clear()
+
+            if csrf_token:
+                session["csrf_token"] = csrf_token
+
             session["user_id"] = user.id
             session["user_role"] = user.role
             session["user_name"] = user.name
+
             flash("Login successful. Welcome back!", "success")
             return redirect(url_for("index"))
 
-        flash("Invalid email or password, or the account is inactive.", "danger")
+        flash(
+            "Invalid email or password, or the account is inactive.",
+            "danger",
+        )
 
     return render_template("login.html")
 
 
+
+
 @auth.route("/logout", methods=["POST"])
 def logout():
+    # Preserve the CSRF token while clearing authentication data.
+    csrf_token = session.get("csrf_token")
     session.clear()
+
+    if csrf_token:
+        session["csrf_token"] = csrf_token
+
     flash("You have been logged out.", "success")
     return redirect(url_for("index"))
 
-    
+
+
 @auth.route("/profile")
 def profile():
     if not session.get("user_id"):
@@ -534,7 +570,7 @@ def teams():
         teams=team_data,
         current_user_id=user.id,
     )
-    
+
 # --------------------------------------------------
 # TEAM COLLABORATION ROUTES
 # Add these routes below the existing teams() route.
