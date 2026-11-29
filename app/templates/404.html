@@ -1,9 +1,100 @@
+
 {% extends "base.html" %}
+
 {% block title %}Page not found | SkillBridge{% endblock %}
+
 {% block content %}
-<section class="container py-5 text-center">
-  <h1 class="display-5 fw-bold">Page not found</h1>
-  <p class="text-secondary">The page may have moved or the address may be incorrect.</p>
-  <a class="btn btn-primary" href="{{ url_for('index') }}">Return home</a>
+
+<style>
+    .error-page {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 20px;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
+
+    .error-card {
+        max-width: 650px;
+        width: 100%;
+        padding: 55px 35px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 25px;
+        box-shadow: 0 15px 45px rgba(100, 80, 150, 0.12);
+    }
+
+    .error-number {
+        font-size: clamp(75px, 15vw, 130px);
+        font-weight: 800;
+        line-height: 1;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+    }
+
+    .error-card h2 {
+        color: #252344;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .error-card p {
+        color: #77758e;
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 28px;
+    }
+
+    .error-home-btn {
+        display: inline-block;
+        padding: 12px 28px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        text-decoration: none;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        box-shadow: 0 7px 18px rgba(139, 92, 246, 0.22);
+        transition: 0.3s ease;
+    }
+
+    .error-home-btn:hover {
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(139, 92, 246, 0.3);
+    }
+
+    .error-icon {
+        font-size: 42px;
+        margin-bottom: 18px;
+    }
+</style>
+
+<section class="error-page">
+    <div class="error-card">
+
+        <div class="error-icon">🔍</div>
+
+        <div class="error-number">404</div>
+
+        <h2>Oops! Page not found</h2>
+
+        <p>
+            The page you're looking for may have moved,
+            been removed, or the address might be incorrect.
+            Don't worry — let's get you back on track!
+        </p>
+
+        <a class="error-home-btn" href="{{ url_for('index') }}">
+            ← Return to Home
+        </a>
+
+    </div>
 </section>
+
 {% endblock %}

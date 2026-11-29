@@ -1,19 +1,126 @@
 
 {% extends "base.html" %}
 
+{% block title %}Edit Skill | SkillBridge{% endblock %}
+
 {% block content %}
-<div class="container mt-4 mb-5">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h2>Edit Skill</h2>
-            <p class="text-muted">
+
+<style>
+    .edit-skill-section {
+        min-height: 75vh;
+        padding: 55px 15px;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
+
+    .edit-skill-card {
+        max-width: 650px;
+        margin: auto;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 24px;
+        box-shadow: 0 15px 40px rgba(100, 80, 150, 0.12);
+        overflow: hidden;
+    }
+
+    .edit-skill-header {
+        padding: 28px 32px;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        color: white;
+    }
+
+    .edit-skill-header h2 {
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .edit-skill-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+
+    .edit-skill-body {
+        padding: 32px;
+    }
+
+    .edit-skill-body .form-label {
+        color: #343052;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .edit-skill-body .form-control,
+    .edit-skill-body .form-select {
+        padding: 12px 14px;
+        border: 1px solid #e4dff0;
+        border-radius: 12px;
+        background-color: #fff;
+    }
+
+    .edit-skill-body .form-control:focus,
+    .edit-skill-body .form-select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .edit-skill-body .form-control[readonly] {
+        background: #f8f5ff;
+        color: #77718f;
+    }
+
+    .skill-save-btn {
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 650;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        transition: 0.3s ease;
+    }
+
+    .skill-save-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(139, 92, 246, 0.25);
+        color: white;
+    }
+
+    .skill-cancel-btn {
+        padding: 11px 22px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .edit-skill-body {
+            padding: 23px;
+        }
+
+        .edit-skill-header {
+            padding: 24px;
+        }
+    }
+</style>
+
+<section class="edit-skill-section">
+    <div class="edit-skill-card">
+
+        <div class="edit-skill-header">
+            <h2>✏️ Edit Your Skill</h2>
+            <p>Update your proficiency and keep your profile up to date.</p>
+        </div>
+
+        <div class="edit-skill-body">
+
+            <p class="text-muted mb-4">
                 Update your proficiency level for {{ skill.name }}.
             </p>
 
             <form method="POST"
                   action="{{ url_for('auth.edit_skill', skill_id=skill.id) }}">
+
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="mb-3">
+
+                <div class="mb-4">
                     <label class="form-label">Skill</label>
                     <input type="text"
                            class="form-control"
@@ -21,7 +128,7 @@
                            readonly>
                 </div>
 
-                <div class="mb-3">
+                <div class="mb-4">
                     <label for="proficiency_level" class="form-label">
                         Proficiency Level
                     </label>
@@ -30,39 +137,49 @@
                             id="proficiency_level"
                             name="proficiency_level"
                             required>
+
                         <option value="1"
                             {% if user_skill.proficiency_level == 1 %}selected{% endif %}>
                             1 - Beginner
                         </option>
+
                         <option value="2"
                             {% if user_skill.proficiency_level == 2 %}selected{% endif %}>
                             2 - Basic
                         </option>
+
                         <option value="3"
                             {% if user_skill.proficiency_level == 3 %}selected{% endif %}>
                             3 - Intermediate
                         </option>
+
                         <option value="4"
                             {% if user_skill.proficiency_level == 4 %}selected{% endif %}>
                             4 - Advanced
                         </option>
+
                         <option value="5"
                             {% if user_skill.proficiency_level == 5 %}selected{% endif %}>
                             5 - Expert
                         </option>
+
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Save Changes
-                </button>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="skill-save-btn">
+                        Save Changes
+                    </button>
 
-                <a href="{{ url_for('auth.skills') }}"
-                   class="btn btn-outline-secondary">
-                    Cancel
-                </a>
+                    <a href="{{ url_for('auth.skills') }}"
+                       class="btn btn-outline-secondary skill-cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+
             </form>
         </div>
     </div>
-</div>
+</section>
+
 {% endblock %}

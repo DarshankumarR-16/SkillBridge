@@ -1,95 +1,377 @@
 
 {% extends "base.html" %}
 
+{% block title %}Project Recommendations | SkillBridge{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h2 class="mb-3">Project Recommendations</h2>
 
-    <p class="text-muted">
-        Discover projects based on your skills and find out what
-        you need to learn next.
-    </p>
+<style>
+    .recommendations-page {
+        min-height: 75vh;
+        padding: 45px 15px 60px;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
 
-    {% if recommendations %}
-    <div class="row g-3">
+    .recommendations-heading {
+        text-align: center;
+        margin-bottom: 35px;
+    }
 
-        {% for item in recommendations %}
-        <div class="col-md-6">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
+    .recommendations-heading h2 {
+        color: #292548;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
 
-                    <h5 class="card-title">
-                        {{ item.project.title }}
-                    </h5>
+    .recommendations-heading p {
+        color: #77758e;
+        font-size: 16px;
+    }
 
-                    <p class="text-muted">
-                        {{ item.project.description or
-                           "No description available." }}
-                    </p>
+    .recommendation-card {
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #eee8f7;
+        border-radius: 19px;
+        box-shadow: 0 10px 28px rgba(100, 80, 150, 0.09);
+        overflow: hidden;
+        transition: 0.3s ease;
+    }
 
-                    <p>
-                        <strong>Category:</strong>
-                        {{ item.project.category or "General" }}
-                    </p>
+    .recommendation-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 32px rgba(100, 80, 150, 0.14);
+    }
 
-                    <p>
-                        <strong>Difficulty:</strong>
-                        {{ item.project.difficulty | title }}
-                    </p>
+    .recommendation-card-body {
+        padding: 25px;
+    }
 
-                    <div class="mb-2">
-                        <strong>Skill Match:</strong>
-                        {{ item.match_score }}%
-                    </div>
+    .recommendation-card h5 {
+        color: #302b50;
+        font-weight: 750;
+        font-size: 19px;
+        margin-bottom: 13px;
+    }
 
-                    <div class="progress mb-3" style="height: 18px;">
-                        <div class="progress-bar skill-match-bar"
-                             role="progressbar"
-                             data-match-score="{{ item.match_score }}"
-                             aria-label="Project skill match"
-                             aria-valuenow="{{ item.match_score }}"
-                             aria-valuemin="0"
-                             aria-valuemax="100">
-                            {{ item.match_score }}%
-                        </div>
-                    </div>
+    .project-description {
+        color: #77758e;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
 
-                    <p>
-                        <strong>Why this project?</strong><br>
-                        {{ item.explanation }}
-                    </p>
+    .project-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
 
-                    {% if item.matched_skills %}
-                    <p>
-                        <strong>Skills you match:</strong>
-                        {{ item.matched_skills | join(", ") }}
-                    </p>
-                    {% endif %}
+    .project-detail {
+        background: #f8f5ff;
+        border: 1px solid #eee8fa;
+        border-radius: 10px;
+        padding: 9px 12px;
+        color: #655b83;
+        font-size: 13px;
+    }
 
-                    {% if item.missing_skills %}
-                    <p>
-                        <strong>Skills to improve:</strong>
-                        {{ item.missing_skills | join(", ") }}
-                    </p>
-                    {% endif %}
+    .project-detail strong {
+        color: #393252;
+    }
 
-                </div>
-            </div>
+    .match-section {
+        background: #faf8ff;
+        border: 1px solid #eee8fa;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .match-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        color: #45405f;
+        font-weight: 700;
+    }
+
+    .match-percentage {
+        color: #8054cf;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .match-progress {
+        height: 11px;
+        background: #e9e3f5;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .skill-match-bar {
+        height: 100%;
+        width: 0;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #ec4899, #8b5cf6);
+        transition: width 1s ease;
+    }
+
+    .explanation-section {
+        margin-bottom: 20px;
+    }
+
+    .section-label {
+        color: #393252;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .explanation-text {
+        color: #77758e;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .skill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .matched-skill {
+        display: inline-block;
+        background: #e9f8ef;
+        color: #287a4b;
+        border: 1px solid #ccebd7;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .missing-skill {
+        display: inline-block;
+        background: #fff0f3;
+        color: #c04d70;
+        border: 1px solid #f8d5df;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .recommendations-empty {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid #eee8f7;
+        border-radius: 19px;
+        padding: 40px 20px;
+        text-align: center;
+        box-shadow: 0 10px 28px rgba(100, 80, 150, 0.09);
+    }
+
+    .recommendations-empty h4 {
+        color: #393252;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .recommendations-empty p {
+        color: #77758e;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 576px) {
+        .recommendations-page {
+            padding: 25px 12px;
+        }
+
+        .recommendation-card-body {
+            padding: 19px;
+        }
+    }
+</style>
+
+<section class="recommendations-page">
+
+    <div class="container">
+
+        <!-- PAGE HEADING -->
+        <div class="recommendations-heading">
+            <h2>🚀 Project Recommendations</h2>
+
+            <p>
+                Discover projects based on your skills and find out
+                what you need to learn next.
+            </p>
         </div>
-        {% endfor %}
+
+        {% if recommendations %}
+
+            <div class="row g-4">
+
+                {% for item in recommendations %}
+
+                    <div class="col-md-6">
+
+                        <div class="recommendation-card">
+
+                            <div class="recommendation-card-body">
+
+                                <!-- PROJECT TITLE -->
+                                <h5>
+                                    {{ item.project.title }}
+                                </h5>
+
+                                <!-- DESCRIPTION -->
+                                <p class="project-description">
+                                    {{ item.project.description or
+                                       "No description available." }}
+                                </p>
+
+                                <!-- PROJECT DETAILS -->
+                                <div class="project-details">
+
+                                    <div class="project-detail">
+                                        <strong>Category:</strong>
+                                        {{ item.project.category or "General" }}
+                                    </div>
+
+                                    <div class="project-detail">
+                                        <strong>Difficulty:</strong>
+                                        {{ item.project.difficulty | title }}
+                                    </div>
+
+                                </div>
+
+                                <!-- SKILL MATCH -->
+                                <div class="match-section">
+
+                                    <div class="match-heading">
+                                        <span>🎯 Skill Match</span>
+
+                                        <span class="match-percentage">
+                                            {{ item.match_score }}%
+                                        </span>
+                                    </div>
+
+                                    <div class="match-progress">
+
+                                        <div class="skill-match-bar"
+                                             role="progressbar"
+                                             data-match-score="{{ item.match_score }}"
+                                             aria-label="Project skill match"
+                                             aria-valuenow="{{ item.match_score }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- EXPLANATION -->
+                                <div class="explanation-section">
+
+                                    <div class="section-label">
+                                        💡 Why this project?
+                                    </div>
+
+                                    <p class="explanation-text">
+                                        {{ item.explanation }}
+                                    </p>
+
+                                </div>
+
+                                <!-- MATCHED SKILLS -->
+                                {% if item.matched_skills %}
+
+                                    <div class="explanation-section">
+
+                                        <div class="section-label">
+                                            ✅ Skills You Match
+                                        </div>
+
+                                        <div class="skill-list">
+
+                                            {% for skill in item.matched_skills %}
+                                                <span class="matched-skill">
+                                                    {{ skill }}
+                                                </span>
+                                            {% endfor %}
+
+                                        </div>
+
+                                    </div>
+
+                                {% endif %}
+
+                                <!-- MISSING SKILLS -->
+                                {% if item.missing_skills %}
+
+                                    <div class="explanation-section mb-0">
+
+                                        <div class="section-label">
+                                            📚 Skills to Improve
+                                        </div>
+
+                                        <div class="skill-list">
+
+                                            {% for skill in item.missing_skills %}
+                                                <span class="missing-skill">
+                                                    {{ skill }}
+                                                </span>
+                                            {% endfor %}
+
+                                        </div>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+            <div class="recommendations-empty">
+
+                <div style="font-size: 42px; margin-bottom: 15px;">
+                    💡
+                </div>
+
+                <h4>No Recommendations Yet</h4>
+
+                <p>
+                    Add some skills under My Skills and try again
+                    to discover suitable projects.
+                </p>
+
+            </div>
+
+        {% endif %}
 
     </div>
-    {% else %}
-    <div class="alert alert-info">
-        No project recommendations are available yet.
-        Add some skills under My Skills and try again.
-    </div>
-    {% endif %}
-</div>
 
+</section>
+
+<!-- SKILL MATCH PROGRESS SCRIPT -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     document.querySelectorAll(".skill-match-bar").forEach(function (bar) {
+
         const score = Number(bar.dataset.matchScore);
 
         const safeScore = Number.isFinite(score)
@@ -97,7 +379,9 @@ document.addEventListener("DOMContentLoaded", function () {
             : 0;
 
         bar.style.width = safeScore + "%";
+
     });
+
 });
 </script>
 

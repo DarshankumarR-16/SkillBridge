@@ -1,46 +1,90 @@
 
 {% extends "base.html" %}
 
+{% block title %}My Profile | SkillBridge{% endblock %}
+
 {% block content %}
-<div class="container mt-4 mb-5">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+<section class="profile-page py-5">
+    <div class="container">
 
-            <h2 class="mb-3">My Student Profile</h2>
-            <p class="text-muted">
-                View your personal and educational information.
-            </p>
+        <!-- PROFILE HEADER -->
+        <div class="profile-heading mb-4">
+            <span class="profile-eyebrow">YOUR PERSONAL SPACE</span>
+            <h1>My Student Profile</h1>
+            <p>Manage your identity, education and learning journey.</p>
+        </div>
 
-            <hr>
+        <!-- PROFILE OVERVIEW -->
+        <div class="profile-overview mb-4">
+            <div class="profile-avatar">
+                {{ user.name[0]|upper if user.name else "S" }}
+            </div>
 
-            <h5>Full Name</h5>
-            <p>{{ user.name }}</p>
+            <div class="profile-overview-info">
+                <span class="profile-status">SKILLBRIDGE MEMBER</span>
+                <h2>{{ user.name }}</h2>
+                <p>{{ user.email }}</p>
+            </div>
 
-            <h5>Email Address</h5>
-            <p>{{ user.email }}</p>
+            <div class="profile-edit-action">
+                <a href="{{ url_for('auth.edit_profile') }}"
+                   class="btn profile-edit-btn">
+                    Edit Profile <span>↗</span>
+                </a>
+            </div>
+        </div>
 
-            <h5>Education</h5>
-            <p>{{ profile.education if profile and profile.education else "Not added yet" }}</p>
+        <!-- PROFILE DETAILS -->
+        <div class="row g-4">
 
-            <h5>About Me</h5>
-            <p>{{ profile.bio if profile and profile.bio else "Not added yet" }}</p>
+            <div class="col-md-6">
+                <article class="profile-detail-card h-100">
+                    <div class="profile-detail-icon">🎓</div>
+                    <span class="profile-detail-label">EDUCATION</span>
+                    <h3>Your Academic Background</h3>
+                    <p>
+                        {{ profile.education if profile and profile.education else "Not added yet" }}
+                    </p>
+                </article>
+            </div>
 
-            <h5>Interests</h5>
-            <p>{{ profile.interests if profile and profile.interests else "Not added yet" }}</p>
+            <div class="col-md-6">
+                <article class="profile-detail-card h-100">
+                    <div class="profile-detail-icon">👋</div>
+                    <span class="profile-detail-label">ABOUT ME</span>
+                    <h3>Introduce Yourself</h3>
+                    <p>
+                        {{ profile.bio if profile and profile.bio else "Not added yet" }}
+                    </p>
+                </article>
+            </div>
 
-            <hr>
-
-            <a href="{{ url_for('auth.edit_profile') }}"
-               class="btn btn-primary">
-                Edit Profile
-            </a>
-
-            <a href="{{ url_for('index') }}"
-               class="btn btn-outline-secondary">
-                Back to Home
-            </a>
+            <div class="col-12">
+                <article class="profile-detail-card interests-card">
+                    <div class="profile-detail-icon">✨</div>
+                    <span class="profile-detail-label">YOUR INTERESTS</span>
+                    <h3>What Are You Passionate About?</h3>
+                    <p>
+                        {{ profile.interests if profile and profile.interests else "Not added yet" }}
+                    </p>
+                </article>
+            </div>
 
         </div>
+
+        <!-- BOTTOM ACTION -->
+        <div class="profile-bottom-action mt-4">
+            <div>
+                <h3>Keep your profile up to date</h3>
+                <p>A complete profile helps you make the most of SkillBridge.</p>
+            </div>
+
+            <a href="{{ url_for('auth.edit_profile') }}"
+               class="btn profile-edit-btn">
+                Update Details →
+            </a>
+        </div>
+
     </div>
-</div>
+</section>
 {% endblock %}

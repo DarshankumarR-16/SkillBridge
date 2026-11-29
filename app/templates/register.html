@@ -1,89 +1,249 @@
 
 {% extends "base.html" %}
+
 {% block title %}Register | SkillBridge{% endblock %}
 
 {% block content %}
-<section class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-      <div class="feature-card shadow-sm">
-        <h1 class="h3 fw-bold mb-2">Create your account</h1>
-        <p class="text-secondary mb-4">
-          Join SkillBridge and start building your skills.
-        </p>
 
+<style>
+    .register-page {
+        min-height: 80vh;
+        padding: 45px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 480px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 22px;
+        padding: 35px;
+        box-shadow: 0 12px 35px rgba(100, 80, 150, 0.12);
+    }
+
+    .register-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fce7f3, #ede9fe);
+        font-size: 30px;
+    }
+
+    .register-heading {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .register-heading h2 {
+        color: #292548;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .register-heading p {
+        color: #77758e;
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+
+    .register-card .form-label {
+        color: #45405f;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .register-card .form-control {
+        padding: 11px 13px;
+        border: 1px solid #e3ddef;
+        border-radius: 11px;
+        background-color: #ffffff;
+    }
+
+    .register-card .form-control:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .register-card .form-text {
+        color: #88839e;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .register-btn {
+        width: 100%;
+        border: none;
+        padding: 12px;
+        border-radius: 11px;
+        color: white;
+        font-weight: 700;
+        font-size: 16px;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        transition: 0.3s ease;
+    }
+
+    .register-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.22);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 22px;
+        margin-bottom: 0;
+        color: #77758e;
+        font-size: 14px;
+    }
+
+    .register-footer a {
+        color: #8054cf;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .register-footer a:hover {
+        color: #ec4899;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+        .register-page {
+            padding: 25px 12px;
+        }
+
+        .register-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+<section class="register-page">
+
+    <div class="register-card">
+
+        <!-- REGISTER ICON -->
+        <div class="register-icon">
+            ✨
+        </div>
+
+        <!-- PAGE HEADING -->
+        <div class="register-heading">
+            <h2>Create Your Account</h2>
+            <p>Join SkillBridge and start building your skills.</p>
+        </div>
+
+        <!-- FLASH MESSAGES -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}" role="alert">
-              {{ message }}
-            </div>
-          {% endfor %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
         {% endwith %}
 
+        <!-- REGISTRATION FORM -->
         <form method="POST" action="{{ url_for('auth.register') }}">
 
-          <input type="hidden"
-                 name="csrf_token"
-                 value="{{ csrf_token() }}">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
-          <div class="mb-3">
-            <label for="name" class="form-label">Full name</label>
-            <input type="text"
-                   class="form-control"
-                   id="name"
-                   name="name"
-                   maxlength="100"
-                   required
-                   autocomplete="name">
-          </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    Full Name
+                </label>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <input type="email"
-                   class="form-control"
-                   id="email"
-                   name="email"
-                   maxlength="120"
-                   required
-                   autocomplete="email">
-          </div>
+                <input type="text"
+                       class="form-control"
+                       id="name"
+                       name="name"
+                       maxlength="100"
+                       placeholder="Enter your full name"
+                       required
+                       autocomplete="name">
+            </div>
 
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password"
-                   class="form-control"
-                   id="password"
-                   name="password"
-                   minlength="8"
-                   required
-                   autocomplete="new-password">
-            <div class="form-text">Use at least 8 characters.</div>
-          </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    Email Address
+                </label>
 
-          <div class="mb-3">
-            <label for="confirm_password" class="form-label">
-              Confirm password
-            </label>
-            <input type="password"
-                   class="form-control"
-                   id="confirm_password"
-                   name="confirm_password"
-                   minlength="8"
-                   required
-                   autocomplete="new-password">
-          </div>
+                <input type="email"
+                       class="form-control"
+                       id="email"
+                       name="email"
+                       maxlength="120"
+                       placeholder="Enter your email address"
+                       required
+                       autocomplete="email">
+            </div>
 
-          <button type="submit" class="btn btn-primary w-100">
-            Create account
-          </button>
+            <div class="mb-3">
+                <label for="password" class="form-label">
+                    Password
+                </label>
+
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       minlength="8"
+                       placeholder="Create a password"
+                       required
+                       autocomplete="new-password">
+
+                <div class="form-text">
+                    Use at least 8 characters.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="confirm_password" class="form-label">
+                    Confirm Password
+                </label>
+
+                <input type="password"
+                       class="form-control"
+                       id="confirm_password"
+                       name="confirm_password"
+                       minlength="8"
+                       placeholder="Re-enter your password"
+                       required
+                       autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="register-btn">
+                Create Account
+            </button>
+
         </form>
 
-        <p class="text-center mt-3 mb-0">
-          Already registered?
-          <a href="{{ url_for('auth.login') }}">Log in</a>
+        <!-- LOGIN LINK -->
+        <p class="register-footer">
+            Already registered?
+            <a href="{{ url_for('auth.login') }}">
+                Log In
+            </a>
         </p>
-      </div>
+
     </div>
-  </div>
+
 </section>
+
 {% endblock %}

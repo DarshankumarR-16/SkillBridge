@@ -1,17 +1,193 @@
 
 {% extends "base.html" %}
 
-{% block content %}
-<div class="container mt-4">
-    <h2 class="mb-3">Learning Resources</h2>
-    <p class="text-muted">
-        Explore learning materials to improve your technical skills.
-    </p>
+{% block title %}Learning Resources | SkillBridge{% endblock %}
 
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
+{% block content %}
+
+<style>
+    .learning-page {
+        min-height: 75vh;
+        padding: 45px 15px 60px;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
+
+    .learning-heading {
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .learning-heading h2 {
+        color: #292548;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .learning-heading p {
+        color: #77758e;
+        font-size: 16px;
+    }
+
+    .learning-filter-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(100, 80, 150, 0.09);
+    }
+
+    .learning-filter-card h5 {
+        color: #302b50;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .learning-filter-card .form-label {
+        color: #45405f;
+        font-weight: 650;
+    }
+
+    .learning-filter-card .form-select {
+        padding: 11px 13px;
+        border-radius: 11px;
+        border: 1px solid #e3ddef;
+    }
+
+    .learning-filter-card .form-select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .learning-filter-btn {
+        border: none;
+        padding: 11px 20px;
+        border-radius: 11px;
+        color: white;
+        font-weight: 650;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        transition: 0.3s ease;
+    }
+
+    .learning-filter-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(139, 92, 246, 0.2);
+    }
+
+    .learning-clear-btn {
+        color: #77718f;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .resource-card {
+        height: 100%;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 19px;
+        box-shadow: 0 10px 28px rgba(100, 80, 150, 0.08);
+        transition: 0.3s ease;
+        overflow: hidden;
+    }
+
+    .resource-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 35px rgba(100, 80, 150, 0.14);
+    }
+
+    .resource-card-body {
+        padding: 25px;
+    }
+
+    .resource-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fce7f3, #ede9fe);
+        margin-bottom: 17px;
+    }
+
+    .resource-card h5 {
+        color: #302b50;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .resource-description {
+        color: #77758e;
+        line-height: 1.6;
+        min-height: 50px;
+    }
+
+    .resource-details {
+        padding-top: 15px;
+        margin-top: 15px;
+        border-top: 1px solid #eeeaf5;
+        color: #5d5878;
+        font-size: 14px;
+        line-height: 2;
+    }
+
+    .resource-details strong {
+        color: #35304f;
+    }
+
+    .resource-open-btn {
+        display: inline-block;
+        margin-top: 17px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        color: #8b5cf6;
+        border: 1px solid #c4b5fd;
+        text-decoration: none;
+        font-weight: 650;
+        transition: 0.3s ease;
+    }
+
+    .resource-open-btn:hover {
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        border-color: transparent;
+        color: white;
+    }
+
+    .resource-empty {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 18px;
+        padding: 40px 20px;
+        text-align: center;
+        color: #77758e;
+        box-shadow: 0 10px 25px rgba(100, 80, 150, 0.07);
+    }
+
+    .resource-empty .empty-icon {
+        font-size: 42px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<section class="learning-page">
+
+    <div class="container">
+
+        <div class="learning-heading">
+            <h2>📚 Learning Resources</h2>
+            <p>Discover useful materials and take your technical skills to the next level.</p>
+        </div>
+
+        <!-- FILTER SECTION -->
+        <div class="learning-filter-card">
+
+            <h5>🔎 Find the Right Learning Material</h5>
+
             <form method="GET"
                   action="{{ url_for('auth.learning_resources') }}">
+
                 <div class="row g-3">
 
                     <div class="col-md-5">
@@ -22,6 +198,7 @@
                         <select name="skill_id"
                                 id="skill_id"
                                 class="form-select">
+
                             <option value="">All Skills</option>
 
                             {% for skill in skills %}
@@ -32,6 +209,7 @@
                                 {{ skill.name }}
                             </option>
                             {% endfor %}
+
                         </select>
                     </div>
 
@@ -43,6 +221,7 @@
                         <select name="difficulty"
                                 id="difficulty"
                                 class="form-select">
+
                             <option value="">All Levels</option>
 
                             <option value="beginner"
@@ -65,13 +244,14 @@
                                 {% endif %}>
                                 Advanced
                             </option>
+
                         </select>
                     </div>
 
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit"
-                                class="btn btn-primary w-100">
-                            Filter
+                                class="learning-filter-btn w-100">
+                            Apply Filter
                         </button>
                     </div>
 
@@ -79,59 +259,82 @@
             </form>
 
             <a href="{{ url_for('auth.learning_resources') }}"
-               class="btn btn-sm btn-outline-secondary mt-3">
+               class="btn btn-sm btn-outline-secondary learning-clear-btn mt-3">
                 Clear Filters
             </a>
+
         </div>
-    </div>
 
-    <div class="row g-3">
-        {% for resource, skill in resources %}
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
+        <!-- RESOURCE CARDS -->
+        <div class="row g-4">
 
-                    <h5 class="card-title">
-                        {{ resource.title }}
-                    </h5>
+            {% for resource, skill in resources %}
 
-                    <p class="card-text">
-                        {{ resource.description or
-                           "No description available." }}
-                    </p>
+            <div class="col-md-6 col-lg-4">
 
-                    <p class="mb-2">
-                        <strong>Skill:</strong>
-                        {{ skill.name if skill else "General" }}
-                    </p>
+                <div class="resource-card">
 
-                    <p class="mb-2">
-                        <strong>Type:</strong>
-                        {{ resource.resource_type | title }}
-                    </p>
+                    <div class="resource-card-body">
 
-                    <p class="mb-3">
-                        <strong>Level:</strong>
-                        {{ resource.difficulty | title }}
-                    </p>
+                        <div class="resource-icon">📖</div>
 
-                    <a href="{{ resource.url }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="btn btn-outline-primary btn-sm">
-                        Open Resource
-                    </a>
+                        <h5>{{ resource.title }}</h5>
+
+                        <p class="resource-description">
+                            {{ resource.description or
+                               "No description available." }}
+                        </p>
+
+                        <div class="resource-details">
+
+                            <div>
+                                <strong>Skill:</strong>
+                                {{ skill.name if skill else "General" }}
+                            </div>
+
+                            <div>
+                                <strong>Type:</strong>
+                                {{ resource.resource_type | title }}
+                            </div>
+
+                            <div>
+                                <strong>Level:</strong>
+                                {{ resource.difficulty | title }}
+                            </div>
+
+                        </div>
+
+                        <a href="{{ resource.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="resource-open-btn">
+                            Open Resource →
+                        </a>
+
+                    </div>
 
                 </div>
+
             </div>
-        </div>
-        {% else %}
-        <div class="col-12">
-            <div class="alert alert-info">
-                No learning resources found for these filters.
+
+            {% else %}
+
+            <div class="col-12">
+                <div class="resource-empty">
+                    <div class="empty-icon">📂</div>
+                    <h5>No Learning Resources Found</h5>
+                    <p class="mb-0">
+                        Try changing your filters to discover available learning materials.
+                    </p>
+                </div>
             </div>
+
+            {% endfor %}
+
         </div>
-        {% endfor %}
+
     </div>
-</div>
+
+</section>
+
 {% endblock %}

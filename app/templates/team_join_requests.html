@@ -4,110 +4,399 @@
 {% block title %}Join Requests | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
 
-    <a href="{{ url_for('auth.teams') }}"
-       class="btn btn-outline-secondary btn-sm mb-3">
-        &larr; Back to Teams
-    </a>
+<style>
+.join-requests-page {
+    min-height: 85vh;
+    padding: 50px 15px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(244, 114, 182, .16), transparent 35%),
+        radial-gradient(circle at 90% 85%, rgba(139, 92, 246, .16), transparent 35%),
+        #fbf8ff;
+}
 
-    <h2>Join Requests</h2>
-    <h5 class="text-muted">{{ team.name }}</h5>
-    <p>Review students who want to join your team.</p>
+.join-requests-wrapper {
+    max-width: 1100px;
+    margin: auto;
+}
 
-    {% if requests %}
-        <div class="row">
-            {% for join_request, student in requests %}
-                <div class="col-md-6 mb-3">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-body">
+.join-back-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 17px;
+    border: 1px solid #e5e0f1;
+    border-radius: 11px;
+    background: white;
+    color: #6254b8;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
 
-                            <h5 class="card-title">
-                                {{ student.name }}
-                            </h5>
+.join-back-btn:hover {
+    background: #f2edff;
+    color: #5141c9;
+}
 
-                            <p class="mb-2">
-                                <strong>Email:</strong>
-                                {{ student.email }}
-                            </p>
+.join-requests-heading {
+    margin-bottom: 35px;
+}
 
-                            <p class="mb-2">
-                                <strong>Message:</strong>
-                                {{ join_request.message or "No message provided." }}
-                            </p>
+.join-requests-eyebrow {
+    color: #7955dc;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
 
-                            <p class="mb-3">
-                                <strong>Request status:</strong>
+.join-requests-heading h1 {
+    margin: 10px 0;
+    color: #17213d;
+    font-size: clamp(30px, 5vw, 40px);
+    font-weight: 850;
+}
+
+.join-requests-heading h2 {
+    color: #7654d8;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 8px 0;
+}
+
+.join-requests-heading p {
+    color: #7c8499;
+    margin: 0;
+}
+
+.join-request-card {
+    height: 100%;
+    padding: 25px;
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid #eeeaf7;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(46, 35, 91, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.join-request-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 17px 40px rgba(46, 35, 91, .12);
+}
+
+.join-request-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.join-student-avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
+    color: #7047c9;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.join-student-info {
+    min-width: 0;
+}
+
+.join-student-info h3 {
+    color: #202b49;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.join-student-info p {
+    color: #858da1;
+    font-size: 13px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.join-request-message {
+    padding: 17px;
+    margin: 18px 0;
+    border-radius: 13px;
+    background: #f8f6ff;
+    border: 1px solid #eee9fb;
+}
+
+.join-request-message span {
+    display: block;
+    color: #8a76c9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.join-request-message p {
+    color: #525c76;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.join-request-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.join-request-status strong {
+    color: #525c76;
+    font-size: 13px;
+}
+
+.join-status-badge {
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.join-status-pending {
+    background: #fff3d6;
+    color: #a56a00;
+}
+
+.join-status-approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.join-status-rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.join-status-other {
+    background: #eeeaf7;
+    color: #665b82;
+}
+
+.join-request-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 15px;
+    border-top: 1px solid #f0edf6;
+}
+
+.join-approve-btn,
+.join-reject-btn {
+    flex: 1;
+    min-height: 43px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-weight: 800;
+    transition: .2s ease;
+}
+
+.join-approve-btn {
+    background: linear-gradient(110deg, #16a36a, #0fbd83);
+}
+
+.join-reject-btn {
+    background: linear-gradient(110deg, #e34c65, #f06b83);
+}
+
+.join-approve-btn:hover,
+.join-reject-btn:hover {
+    color: white;
+    transform: translateY(-2px);
+    filter: brightness(.96);
+}
+
+.join-empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #eeeaf7;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(46, 35, 91, .06);
+}
+
+.join-empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.join-empty-state h2 {
+    color: #26314f;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.join-empty-state p {
+    color: #8790a4;
+    margin: 8px 0 0;
+}
+
+@media (max-width: 576px) {
+    .join-request-card {
+        padding: 20px;
+    }
+}
+</style>
+
+<section class="join-requests-page">
+    <div class="join-requests-wrapper">
+
+        <!-- BACK BUTTON -->
+        <a href="{{ url_for('auth.teams') }}"
+           class="join-back-btn">
+            ← Back to Teams
+        </a>
+
+        <!-- PAGE HEADING -->
+        <div class="join-requests-heading">
+            <span class="join-requests-eyebrow">TEAM MANAGEMENT</span>
+            <h1>Join Requests</h1>
+            <h2>{{ team.name }}</h2>
+            <p>Review students who want to become part of your team.</p>
+        </div>
+
+        <!-- REQUEST LIST -->
+        {% if requests %}
+
+            <div class="row g-4">
+
+                {% for join_request, student in requests %}
+
+                    <div class="col-md-6">
+
+                        <article class="join-request-card">
+
+                            <!-- STUDENT DETAILS -->
+                            <div class="join-request-top">
+
+                                <div class="join-student-avatar">
+                                    {{ student.name[0]|upper if student.name else "S" }}
+                                </div>
+
+                                <div class="join-student-info">
+                                    <h3>{{ student.name }}</h3>
+                                    <p>{{ student.email }}</p>
+                                </div>
+
+                            </div>
+
+                            <!-- MESSAGE -->
+                            <div class="join-request-message">
+                                <span>MESSAGE FROM STUDENT</span>
+                                <p>
+                                    {{ join_request.message or "No message provided." }}
+                                </p>
+                            </div>
+
+                            <!-- STATUS -->
+                            <div class="join-request-status">
+
+                                <strong>Request Status</strong>
 
                                 {% if join_request.status == "pending" %}
-                                    <span class="badge bg-warning text-dark">
+                                    <span class="join-status-badge join-status-pending">
                                         Pending
                                     </span>
                                 {% elif join_request.status == "approved" %}
-                                    <span class="badge bg-success">
+                                    <span class="join-status-badge join-status-approved">
                                         Approved
                                     </span>
                                 {% elif join_request.status == "rejected" %}
-                                    <span class="badge bg-danger">
+                                    <span class="join-status-badge join-status-rejected">
                                         Rejected
                                     </span>
                                 {% else %}
-                                    <span class="badge bg-secondary">
+                                    <span class="join-status-badge join-status-other">
                                         {{ join_request.status|title }}
                                     </span>
                                 {% endif %}
-                            </p>
 
+                            </div>
+
+                            <!-- APPROVE / REJECT -->
                             {% if join_request.status == "pending" %}
-                                <div class="d-flex gap-2">
+
+                                <div class="join-request-actions">
 
                                     <form method="POST"
                                           action="{{ url_for('auth.review_team_request',
                                                              team_id=team.id,
                                                              request_id=join_request.id,
-                                                             action='approve') }}">
+                                                             action='approve') }}"
+                                          style="flex: 1;">
 
                                         <input type="hidden"
                                                name="csrf_token"
                                                value="{{ csrf_token() }}">
 
                                         <button type="submit"
-                                                class="btn btn-success btn-sm"
+                                                class="join-approve-btn"
+                                                style="width: 100%;"
                                                 onclick="return confirm('Approve this join request?');">
-                                            Approve
+                                            ✓ Approve
                                         </button>
+
                                     </form>
 
                                     <form method="POST"
                                           action="{{ url_for('auth.review_team_request',
                                                              team_id=team.id,
                                                              request_id=join_request.id,
-                                                             action='reject') }}">
+                                                             action='reject') }}"
+                                          style="flex: 1;">
 
                                         <input type="hidden"
                                                name="csrf_token"
                                                value="{{ csrf_token() }}">
 
                                         <button type="submit"
-                                                class="btn btn-danger btn-sm"
+                                                class="join-reject-btn"
+                                                style="width: 100%;"
                                                 onclick="return confirm('Reject this join request?');">
-                                            Reject
+                                            ✕ Reject
                                         </button>
+
                                     </form>
 
                                 </div>
+
                             {% endif %}
 
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="alert alert-info">
-            No pending join requests for this team yet.
-        </div>
-    {% endif %}
+                        </article>
 
-</div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+            <div class="join-empty-state">
+                <div class="join-empty-icon">📨</div>
+                <h2>No Join Requests Yet</h2>
+                <p>When students request to join your team, their requests will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
 {% endblock %}

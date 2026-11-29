@@ -1,63 +1,208 @@
 
 {% extends "base.html" %}
+
 {% block title %}Login | SkillBridge{% endblock %}
 
 {% block content %}
-<section class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-      <div class="feature-card shadow-sm">
-        <h1 class="h3 fw-bold mb-2">Welcome back</h1>
-        <p class="text-secondary mb-4">
-          Log in to continue with SkillBridge.
-        </p>
 
+<style>
+    .login-page {
+        min-height: 75vh;
+        padding: 55px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 460px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 22px;
+        padding: 38px;
+        box-shadow: 0 12px 35px rgba(100, 80, 150, 0.12);
+    }
+
+    .login-icon {
+        width: 65px;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fce7f3, #ede9fe);
+        font-size: 30px;
+    }
+
+    .login-heading {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .login-heading h2 {
+        color: #292548;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .login-heading p {
+        color: #77758e;
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+
+    .login-card .form-label {
+        color: #45405f;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .login-card .form-control {
+        padding: 12px 14px;
+        border: 1px solid #e3ddef;
+        border-radius: 11px;
+        background-color: #ffffff;
+    }
+
+    .login-card .form-control:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .login-btn {
+        width: 100%;
+        border: none;
+        padding: 12px;
+        border-radius: 11px;
+        color: white;
+        font-weight: 700;
+        font-size: 16px;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        transition: 0.3s ease;
+    }
+
+    .login-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.22);
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 24px;
+        margin-bottom: 0;
+        color: #77758e;
+        font-size: 14px;
+    }
+
+    .login-footer a {
+        color: #8054cf;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .login-footer a:hover {
+        color: #ec4899;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+        .login-page {
+            padding: 30px 12px;
+        }
+
+        .login-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+<section class="login-page">
+
+    <div class="login-card">
+
+        <!-- LOGIN ICON -->
+        <div class="login-icon">
+            🔐
+        </div>
+
+        <!-- HEADING -->
+        <div class="login-heading">
+            <h2>Welcome Back!</h2>
+            <p>Log in to continue with SkillBridge.</p>
+        </div>
+
+        <!-- FLASH MESSAGES -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category }}" role="alert">
-              {{ message }}
-            </div>
-          {% endfor %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
         {% endwith %}
 
+        <!-- LOGIN FORM -->
         <form method="POST" action="{{ url_for('auth.login') }}">
 
-          <input type="hidden"
-                 name="csrf_token"
-                 value="{{ csrf_token() }}">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <input type="email"
-                   class="form-control"
-                   id="email"
-                   name="email"
-                   maxlength="120"
-                   required
-                   autocomplete="email">
-          </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">
+                    Email Address
+                </label>
 
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password"
-                   class="form-control"
-                   id="password"
-                   name="password"
-                   required
-                   autocomplete="current-password">
-          </div>
+                <input type="email"
+                       class="form-control"
+                       id="email"
+                       name="email"
+                       maxlength="120"
+                       placeholder="Enter your email address"
+                       required
+                       autocomplete="email">
+            </div>
 
-          <button type="submit" class="btn btn-primary w-100">
-            Log in
-          </button>
+            <div class="mb-4">
+                <label for="password" class="form-label">
+                    Password
+                </label>
+
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required
+                       autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="login-btn">
+                Log In
+            </button>
+
         </form>
 
-        <p class="text-center mt-3 mb-0">
-          New to SkillBridge?
-          <a href="{{ url_for('auth.register') }}">Create an account</a>
+        <!-- REGISTER LINK -->
+        <p class="login-footer">
+            New to SkillBridge?
+            <a href="{{ url_for('auth.register') }}">
+                Create an account
+            </a>
         </p>
-      </div>
+
     </div>
-  </div>
+
 </section>
+
 {% endblock %}

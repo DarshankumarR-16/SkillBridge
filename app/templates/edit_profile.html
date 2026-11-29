@@ -4,81 +4,112 @@
 {% block title %}Edit Profile | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+<section class="edit-profile-page py-5">
+    <div class="container">
 
-            <h2 class="mb-3">Edit My Profile</h2>
-            <p class="text-muted">
-                Update your personal and educational information.
-            </p>
+        <div class="edit-profile-heading mb-4">
+            <span class="profile-eyebrow">PERSONALISE YOUR JOURNEY</span>
+            <h1>Edit Your Profile</h1>
+            <p>Tell us more about yourself and your learning goals.</p>
+        </div>
 
-            <form method="POST" action="{{ url_for('auth.edit_profile') }}">
+        <div class="edit-profile-layout">
 
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token() }}">
+            <!-- LEFT INFORMATION PANEL -->
+            <aside class="edit-profile-sidebar">
+                <div class="edit-sidebar-icon">✏️</div>
+                <h2>Make your profile yours.</h2>
+                <p>
+                    Share your background, interests and aspirations.
+                    Let other learners get to know you.
+                </p>
 
-                <div class="mb-3">
-                    <label for="name" class="form-label">Full Name</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="name"
-                        name="name"
-                        value="{{ request.form.get('name', user.name) }}"
-                        maxlength="100"
-                        required
-                    >
+                <div class="edit-sidebar-tip">
+                    <span>✨</span>
+                    <div>
+                        <strong>Build your identity</strong>
+                        <p>Keep your information clear and up to date.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- EDIT FORM -->
+            <div class="edit-profile-form-card">
+
+                <div class="edit-form-heading">
+                    <h2>Personal Information</h2>
+                    <p>Update the details below.</p>
                 </div>
 
-                <div class="mb-3">
-                    <label for="bio" class="form-label">About Me</label>
-                    <textarea
-                        class="form-control"
-                        id="bio"
-                        name="bio"
-                        rows="4"
-                        placeholder="Write a short introduction about yourself"
-                    >{{ request.form.get('bio', profile.bio if profile else '') }}</textarea>
-                </div>
+                <form method="POST"
+                      action="{{ url_for('auth.edit_profile') }}">
 
-                <div class="mb-3">
-                    <label for="education" class="form-label">Education</label>
-                    <input
-                        type="text"
-                        class="form-control"
-                        id="education"
-                        name="education"
-                        value="{{ request.form.get('education', profile.education if profile else '') }}"
-                        maxlength="150"
-                        placeholder="Example: BE Computer Science Engineering"
-                    >
-                </div>
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
 
-                <div class="mb-3">
-                    <label for="interests" class="form-label">Interests</label>
-                    <textarea
-                        class="form-control"
-                        id="interests"
-                        name="interests"
-                        rows="3"
-                        placeholder="Example: Python, web development, AI, teamwork"
-                    >{{ request.form.get('interests', profile.interests if profile else '') }}</textarea>
-                </div>
+                    <div class="edit-field">
+                        <label for="name">Full Name</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value="{{ request.form.get('name', user.name) }}"
+                            maxlength="100"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Save Changes
-                </button>
+                    <div class="edit-field">
+                        <label for="bio">About Me</label>
+                        <textarea
+                            id="bio"
+                            name="bio"
+                            rows="4"
+                            placeholder="Write a short introduction about yourself"
+                        >{{ request.form.get('bio', profile.bio if profile else '') }}</textarea>
+                        <small>Introduce yourself in a few sentences.</small>
+                    </div>
 
-                <a href="{{ url_for('auth.profile') }}"
-                   class="btn btn-outline-secondary">
-                    Cancel
-                </a>
+                    <div class="edit-field">
+                        <label for="education">Education</label>
+                        <input
+                            type="text"
+                            id="education"
+                            name="education"
+                            value="{{ request.form.get('education', profile.education if profile else '') }}"
+                            maxlength="150"
+                            placeholder="Example: BE Computer Science Engineering"
+                        >
+                    </div>
 
-            </form>
+                    <div class="edit-field">
+                        <label for="interests">Interests</label>
+                        <textarea
+                            id="interests"
+                            name="interests"
+                            rows="3"
+                            placeholder="Example: Python, web development, AI, teamwork"
+                        >{{ request.form.get('interests', profile.interests if profile else '') }}</textarea>
+                        <small>What technologies or activities interest you?</small>
+                    </div>
+
+                    <div class="edit-form-actions">
+                        <button type="submit" class="edit-save-btn">
+                            Save Changes →
+                        </button>
+
+                        <a href="{{ url_for('auth.profile') }}"
+                           class="edit-cancel-btn">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+            </div>
 
         </div>
     </div>
-</div>
+</section>
 {% endblock %}

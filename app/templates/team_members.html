@@ -1,67 +1,312 @@
-```html
+
 {% extends "base.html" %}
 
+{% block title %}Team Members | SkillBridge{% endblock %}
+
 {% block content %}
-<div class="container mt-4 mb-5">
 
-    <a href="{{ url_for('auth.teams') }}"
-       class="btn btn-outline-secondary btn-sm mb-3">
-        ← Back to Teams
-    </a>
+<style>
+.team-members-page {
+    min-height: 85vh;
+    padding: 50px 15px;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(244, 114, 182, .16), transparent 35%),
+        radial-gradient(circle at 90% 85%, rgba(139, 92, 246, .16), transparent 35%),
+        #fbf8ff;
+}
 
-    <h2>Team Members</h2>
-    <h5 class="text-muted">{{ team.name }}</h5>
+.team-members-wrapper {
+    max-width: 1050px;
+    margin: auto;
+}
 
-    <p>
-        <strong>Project description:</strong>
-        {{ team.description or "No description provided." }}
-    </p>
+.members-back-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 17px;
+    border: 1px solid #e5e0f1;
+    border-radius: 11px;
+    background: white;
+    color: #6254b8;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
 
-    <p>
-        <strong>Team size:</strong>
-        {{ members|length }} / {{ team.max_members }}
-    </p>
+.members-back-btn:hover {
+    background: #f2edff;
+    color: #5141c9;
+}
 
-    {% if members %}
-        <div class="card shadow-sm">
-            <div class="list-group list-group-flush">
+.members-heading {
+    margin-bottom: 30px;
+}
+
+.members-eyebrow {
+    color: #7955dc;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.members-heading h1 {
+    margin: 10px 0;
+    color: #17213d;
+    font-size: clamp(30px, 5vw, 40px);
+    font-weight: 850;
+}
+
+.members-heading p {
+    color: #7c8499;
+    line-height: 1.7;
+}
+
+.members-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 22px 25px;
+    margin-bottom: 30px;
+    background: white;
+    border: 1px solid #eeeaf7;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(46, 35, 91, .06);
+}
+
+.members-summary-label {
+    color: #8a76c9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.members-summary h2 {
+    color: #26314f;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 6px 0 0;
+}
+
+.members-count {
+    padding: 10px 17px;
+    border-radius: 30px;
+    background: #f0ebff;
+    color: #6948c7;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.member-card {
+    height: 100%;
+    padding: 25px;
+    background: rgba(255, 255, 255, .96);
+    border: 1px solid #eeeaf7;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(46, 35, 91, .07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.member-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 17px 40px rgba(46, 35, 91, .12);
+}
+
+.member-card-top {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.member-avatar {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #ede9fe, #fce7f3);
+    color: #7047c9;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.member-details {
+    min-width: 0;
+}
+
+.member-details h3 {
+    color: #202b49;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    overflow-wrap: anywhere;
+}
+
+.member-details p {
+    color: #858da1;
+    font-size: 13px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.member-role {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .4px;
+}
+
+.member-role-leader {
+    background: #ede9fe;
+    color: #7047c9;
+}
+
+.member-role-member {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.members-empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    background: white;
+    border: 1px solid #eeeaf7;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(46, 35, 91, .06);
+}
+
+.members-empty-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.members-empty-state h2 {
+    color: #26314f;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.members-empty-state p {
+    color: #8790a4;
+    margin: 8px 0 0;
+}
+
+@media (max-width: 576px) {
+    .member-card {
+        padding: 20px;
+    }
+
+    .members-summary {
+        padding: 18px;
+    }
+}
+</style>
+
+<section class="team-members-page">
+    <div class="team-members-wrapper">
+
+        <!-- BACK BUTTON -->
+        <a href="{{ url_for('auth.teams') }}"
+           class="members-back-btn">
+            ← Back to Teams
+        </a>
+
+        <!-- PAGE HEADING -->
+        <div class="members-heading">
+            <span class="members-eyebrow">TEAM MANAGEMENT</span>
+            <h1>Meet Your Team</h1>
+            <p>
+                Get to know the students working together
+                to make this project successful.
+            </p>
+        </div>
+
+        <!-- TEAM SUMMARY -->
+        <div class="members-summary">
+            <div>
+                <span class="members-summary-label">TEAM NAME</span>
+                <h2>{{ team.name }}</h2>
+            </div>
+
+            <span class="members-count">
+                👥 {{ members|length }} / {{ team.max_members }} Members
+            </span>
+        </div>
+
+        <!-- TEAM DESCRIPTION -->
+        <div class="members-summary">
+            <div>
+                <span class="members-summary-label">ABOUT THIS TEAM</span>
+                <p class="mb-0 mt-2" style="color: #626d85; line-height: 1.7;">
+                    {{ team.description or "No description provided." }}
+                </p>
+            </div>
+        </div>
+
+        <!-- MEMBERS LIST -->
+        {% if members %}
+
+            <div class="row g-4">
 
                 {% for membership, student in members %}
-                    <div class="list-group-item py-3">
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-                            <div>
-                                <h6 class="mb-1">
-                                    {{ student.name }}
-                                </h6>
+                    <div class="col-md-6 col-lg-4">
 
-                                <small class="text-muted">
-                                    {{ student.email }}
-                                </small>
+                        <article class="member-card">
+
+                            <div class="member-card-top">
+
+                                <div class="member-avatar">
+                                    {{ student.name[0]|upper if student.name else "S" }}
+                                </div>
+
+                                <div class="member-details">
+                                    <h3>{{ student.name }}</h3>
+                                    <p>{{ student.email }}</p>
+                                </div>
+
                             </div>
 
+                            <!-- MEMBER ROLE -->
                             {% if membership.role == "leader" %}
-                                <span class="badge bg-primary">
-                                    Team Leader
+
+                                <span class="member-role member-role-leader">
+                                    ★ Team Leader
                                 </span>
+
                             {% else %}
-                                <span class="badge bg-success">
-                                    Member
+
+                                <span class="member-role member-role-member">
+                                    ✓ Team Member
                                 </span>
+
                             {% endif %}
 
-                        </div>
+                        </article>
+
                     </div>
+
                 {% endfor %}
 
             </div>
-        </div>
-    {% else %}
-        <div class="alert alert-info">
-            No members have joined this team yet.
-        </div>
-    {% endif %}
 
-</div>
+        {% else %}
+
+            <!-- EMPTY STATE -->
+            <div class="members-empty-state">
+                <div class="members-empty-icon">👥</div>
+                <h2>No Members Yet</h2>
+                <p>Students who join this team will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
 {% endblock %}
-```

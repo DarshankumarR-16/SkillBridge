@@ -4,104 +4,303 @@
 {% block title %}Create a Team | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-7">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
 
-                    <h2 class="mb-2">Create a Team</h2>
-                    <p class="text-muted mb-4">
-                        Build a team and collaborate with other students.
-                    </p>
+<style>
+.create-team-page {
+    min-height: 85vh;
+    padding: 55px 15px;
+    background:
+        radial-gradient(circle at 10% 15%, rgba(244, 114, 182, 0.18), transparent 35%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.17), transparent 35%),
+        #fbf8ff;
+}
 
-                    <form method="POST"
-                          action="{{ url_for('auth.create_team') }}">
+.create-team-wrapper {
+    max-width: 850px;
+    margin: auto;
+}
 
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="{{ csrf_token() }}">
+.create-team-heading {
+    margin-bottom: 30px;
+}
 
-                        <div class="mb-3">
-                            <label for="name" class="form-label">Team Name</label>
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="name"
-                                name="name"
-                                maxlength="120"
-                                required
-                                placeholder="e.g. Python Project Team"
-                            >
-                        </div>
+.create-team-eyebrow {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
 
-                        <div class="mb-3">
-                            <label for="description" class="form-label">
-                                Team Description
-                            </label>
-                            <textarea
-                                class="form-control"
-                                id="description"
-                                name="description"
-                                rows="3"
-                                maxlength="2000"
-                                placeholder="Describe your team's goals"
-                            ></textarea>
-                        </div>
+.create-team-heading h1 {
+    color: #17213d;
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: 850;
+    margin: 12px 0;
+}
 
-                        <div class="mb-3">
-                            <label for="project_id" class="form-label">
-                                Project
-                            </label>
-                            <select
-                                class="form-select"
-                                id="project_id"
-                                name="project_id"
-                            >
-                                <option value="">Choose a project (optional)</option>
-                                {% for project in projects %}
-                                    <option value="{{ project.id }}">
-                                        {{ project.title }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
+.create-team-heading p {
+    color: #7b8499;
+    font-size: 16px;
+}
 
-                        <div class="mb-4">
-                            <label for="max_members" class="form-label">
-                                Maximum Team Members
-                            </label>
-                            <select
-                                class="form-select"
-                                id="max_members"
-                                name="max_members"
-                                required
-                            >
-                                {% for size in range(2, 9) %}
-                                    <option
-                                        value="{{ size }}"
-                                        {% if size == 4 %}selected{% endif %}
-                                    >
-                                        {{ size }} members
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
+.create-team-card {
+    padding: 38px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 25px;
+    box-shadow: 0 18px 50px rgba(46, 35, 91, 0.09);
+}
 
-                        <button type="submit" class="btn btn-primary">
-                            Create Team
-                        </button>
+.create-team-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
 
-                        <a href="{{ url_for('auth.teams') }}"
-                           class="btn btn-outline-secondary ms-2">
-                            Cancel
-                        </a>
+.create-team-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    background: #f0ebff;
+    font-size: 26px;
+}
 
-                    </form>
+.create-team-card-header h2 {
+    color: #202b49;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
 
+.create-team-card-header p {
+    color: #8790a4;
+    font-size: 13px;
+    margin: 0;
+}
+
+.create-team-form label {
+    display: block;
+    color: #293451;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.create-team-form .form-control,
+.create-team-form .form-select {
+    min-height: 52px;
+    padding: 13px 15px;
+    border: 1px solid #e4e2ef;
+    border-radius: 12px;
+    background-color: #faf9ff;
+    color: #27324d;
+    box-shadow: none;
+}
+
+.create-team-form textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.create-team-form .form-control:focus,
+.create-team-form .form-select:focus {
+    border-color: #8b5cf6;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
+}
+
+.create-team-form .form-control::placeholder {
+    color: #a1a7b6;
+}
+
+.create-team-hint {
+    color: #9299aa;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.create-team-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.create-team-submit {
+    flex: 1;
+    min-height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #5145e8, #982ee8);
+    color: white;
+    font-weight: 800;
+    transition: 0.2s ease;
+}
+
+.create-team-submit:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(113, 63, 220, 0.25);
+}
+
+.create-team-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 25px;
+    border: 1px solid #e2dfed;
+    border-radius: 12px;
+    color: #59627a;
+    background: white;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.create-team-cancel:hover {
+    background: #f6f3ff;
+    color: #5b42d6;
+}
+
+@media (max-width: 576px) {
+    .create-team-card {
+        padding: 23px 18px;
+    }
+
+    .create-team-actions {
+        flex-direction: column;
+    }
+
+    .create-team-submit,
+    .create-team-cancel {
+        width: 100%;
+    }
+}
+</style>
+
+<section class="create-team-page">
+    <div class="create-team-wrapper">
+
+        <!-- PAGE HEADING -->
+        <div class="create-team-heading">
+            <span class="create-team-eyebrow">BUILD SOMETHING TOGETHER</span>
+            <h1>Create Your Dream Team</h1>
+            <p>Bring talented students together and turn your project ideas into reality.</p>
+        </div>
+
+        <!-- CREATE TEAM FORM -->
+        <div class="create-team-card">
+
+            <div class="create-team-card-header">
+                <div class="create-team-icon">👥</div>
+                <div>
+                    <h2>Team Information</h2>
+                    <p>Enter the details to get your team started.</p>
                 </div>
             </div>
+
+            <form method="POST"
+                  action="{{ url_for('auth.create_team') }}"
+                  class="create-team-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- TEAM NAME -->
+                <div class="mb-4">
+                    <label for="name">Team Name</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="name"
+                        name="name"
+                        maxlength="120"
+                        required
+                        placeholder="e.g. Python Project Team"
+                    >
+                    <div class="create-team-hint">
+                        Choose a clear and memorable name for your team.
+                    </div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="mb-4">
+                    <label for="description">Team Description</label>
+                    <textarea
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Describe your team's goals">
+                    </textarea>
+                    <div class="create-team-hint">
+                        Tell other students what your team plans to build.
+                    </div>
+                </div>
+
+                <!-- PROJECT -->
+                <div class="mb-4">
+                    <label for="project_id">Choose a Project</label>
+                    <select
+                        class="form-select"
+                        id="project_id"
+                        name="project_id"
+                    >
+                        <option value="">Choose a project (optional)</option>
+                        {% for project in projects %}
+                            <option value="{{ project.id }}">
+                                {{ project.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- MAX MEMBERS -->
+                <div class="mb-4">
+                    <label for="max_members">Maximum Team Members</label>
+                    <select
+                        class="form-select"
+                        id="max_members"
+                        name="max_members"
+                        required
+                    >
+                        {% for size in range(2, 9) %}
+                            <option
+                                value="{{ size }}"
+                                {% if size == 4 %}selected{% endif %}
+                            >
+                                {{ size }} members
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="create-team-hint">
+                        Select a team size between 2 and 8 members.
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="create-team-actions">
+
+                    <button type="submit" class="create-team-submit">
+                        Create Team →
+                    </button>
+
+                    <a href="{{ url_for('auth.teams') }}"
+                       class="create-team-cancel">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
         </div>
+
     </div>
-</div>
+</section>
+
 {% endblock %}

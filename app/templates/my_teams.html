@@ -4,150 +4,195 @@
 {% block title %}My Teams | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
+<section class="my-teams-page py-5">
+    <div class="container">
 
-    <div class="mb-4">
-        <h2>My Teams</h2>
-        <p class="text-muted">
-            View your teams and track the status of your join requests.
-        </p>
-    </div>
+        <!-- PAGE HEADER -->
+        <div class="teams-page-heading mb-5">
+            <span class="teams-eyebrow">COLLABORATE & GROW</span>
+            <h1>My Teams</h1>
+            <p>Connect with teammates, manage your projects and track your requests.</p>
+        </div>
 
-    <!-- Teams where you are a leader or approved member -->
-    <section class="mb-5">
-        <h4 class="mb-3">Teams I'm In</h4>
+        <!-- TEAMS I'M IN -->
+        <section class="mb-5">
 
-        {% if my_teams %}
-        <div class="row">
-            {% for team, project, membership in my_teams %}
-            <div class="col-md-6 col-lg-4 mb-3">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
+            <div class="teams-section-heading">
+                <div>
+                    <span class="teams-section-label">YOUR COLLABORATIONS</span>
+                    <h2>Teams I'm In</h2>
+                </div>
+                <span class="teams-count">{{ my_teams|length }} Teams</span>
+            </div>
 
-                        <h5 class="card-title">{{ team.name }}</h5>
+            {% if my_teams %}
+            <div class="row g-4">
 
-                        <p class="text-muted">
+                {% for team, project, membership in my_teams %}
+                <div class="col-md-6 col-lg-4">
+
+                    <article class="my-team-card h-100">
+
+                        <div class="team-card-top">
+                            <div class="team-card-icon">👥</div>
+                            <span class="team-member-role">
+                                {{ membership.role|title }}
+                            </span>
+                        </div>
+
+                        <h3>{{ team.name }}</h3>
+
+                        <p class="team-card-description">
                             {{ team.description or "No description provided." }}
                         </p>
 
-                        <p>
-                            <strong>Project:</strong>
-                            {{ project.title if project else "Not specified" }}
-                        </p>
+                        <div class="team-card-info">
+                            <div>
+                                <span>PROJECT</span>
+                                <strong>
+                                    {{ project.title if project else "Not specified" }}
+                                </strong>
+                            </div>
 
-                        <p>
-                            <strong>Your role:</strong>
-                            {{ membership.role|title }}
-                        </p>
-
-                        <p>
-                            <strong>Team size limit:</strong>
-                            {{ team.max_members }}
-                        </p>
+                            <div>
+                                <span>TEAM SIZE LIMIT</span>
+                                <strong>{{ team.max_members }} Members</strong>
+                            </div>
+                        </div>
 
                         <a href="{{ url_for('auth.team_members', team_id=team.id) }}"
-                           class="btn btn-outline-primary btn-sm">
-                            View Members
+                           class="team-view-btn">
+                            View Team Members <span>→</span>
                         </a>
 
-                    </div>
+                    </article>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <div class="teams-empty-state">
+                <div class="teams-empty-icon">👥</div>
+                <h3>Your team journey starts here!</h3>
+                <p>You haven't joined any teams yet. Explore teams and find people to build with.</p>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- JOIN REQUESTS -->
+        <section class="join-requests-section">
+
+            <div class="teams-section-heading">
+                <div>
+                    <span class="teams-section-label">REQUEST ACTIVITY</span>
+                    <h2>My Join Requests</h2>
                 </div>
             </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="alert alert-info">
-            You haven't joined any teams yet.
-        </div>
-        {% endif %}
-    </section>
 
-    <!-- Join request history -->
-    <section>
-        <h4 class="mb-3">My Join Requests</h4>
+            {% if my_requests %}
 
-        {% if my_requests %}
-        <div class="table-responsive">
-            <table class="table table-bordered table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Team</th>
-                        <th>Project</th>
-                        <th>Requested On</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+            <div class="join-requests-list">
 
-                <tbody>
-                    {% for join_request, team, project in my_requests %}
-                    <tr>
-                        <td>{{ team.name }}</td>
+                {% for join_request, team, project in my_requests %}
+                <article class="join-request-card">
 
-                        <td>
+                    <div class="request-team-icon">📨</div>
+
+                    <div class="request-main-info">
+                        <h3>{{ team.name }}</h3>
+                        <p>
                             {{ project.title if project else "Not specified" }}
-                        </td>
+                        </p>
 
-                        <td>
+                        <span class="request-date">
+                            Requested:
                             {% if join_request.requested_at %}
                                 {{ join_request.requested_at.strftime("%d %b %Y") }}
                             {% else %}
                                 —
                             {% endif %}
-                        </td>
+                        </span>
+                    </div>
 
-                        <td>
-                            {% if join_request.status == "approved" %}
-                                <span class="badge bg-success">Approved</span>
+                    <div class="request-status-area">
 
-                            {% elif join_request.status == "rejected" %}
-                                <span class="badge bg-danger">Rejected</span>
+                        {% if join_request.status == "approved" %}
+                            <span class="request-status status-approved">
+                                ● Approved
+                            </span>
 
-                            {% elif join_request.status == "withdrawn" %}
-                                <span class="badge bg-secondary">Withdrawn</span>
+                        {% elif join_request.status == "rejected" %}
+                            <span class="request-status status-rejected">
+                                ● Rejected
+                            </span>
 
-                            {% elif join_request.status == "pending" %}
-                                <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif join_request.status == "withdrawn" %}
+                            <span class="request-status status-withdrawn">
+                                ● Withdrawn
+                            </span>
 
-                                <form method="POST"
-                                      action="{{ url_for('auth.withdraw_team_request',
-                                                         team_id=team.id,
-                                                         request_id=join_request.id) }}"
-                                      class="mt-2">
+                        {% elif join_request.status == "pending" %}
+                            <span class="request-status status-pending">
+                                ● Pending
+                            </span>
 
-                                    <input type="hidden"
-                                           name="csrf_token"
-                                           value="{{ csrf_token() }}">
+                            <form method="POST"
+                                  action="{{ url_for('auth.withdraw_team_request',
+                                                     team_id=team.id,
+                                                     request_id=join_request.id) }}"
+                                  class="withdraw-request-form">
 
-                                    <button type="submit"
-                                            class="btn btn-outline-danger btn-sm"
-                                            onclick="return confirm('Are you sure you want to withdraw this join request?');">
-                                        Withdraw Request
-                                    </button>
-                                </form>
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
 
-                            {% else %}
-                                <span class="badge bg-secondary">
-                                    {{ join_request.status|title }}
-                                </span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                                <button type="submit"
+                                        class="withdraw-request-btn"
+                                        onclick="return confirm('Are you sure you want to withdraw this join request?');">
+                                    Withdraw Request
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <span class="request-status status-withdrawn">
+                                {{ join_request.status|title }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <div class="teams-empty-state">
+                <div class="teams-empty-icon">📨</div>
+                <h3>No join requests yet</h3>
+                <p>Your submitted team join requests will appear here.</p>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- BROWSE TEAMS -->
+        <div class="browse-teams-banner mt-5">
+            <div>
+                <span>READY FOR YOUR NEXT PROJECT?</span>
+                <h3>Find your people. Build something amazing.</h3>
+                <p>Discover teams and start collaborating with other learners.</p>
+            </div>
+
+            <a href="{{ url_for('auth.teams') }}"
+               class="browse-teams-btn">
+                Browse Teams →
+            </a>
         </div>
-        {% else %}
-        <div class="alert alert-secondary">
-            You haven't submitted any join requests yet.
-        </div>
-        {% endif %}
-    </section>
 
-    <div class="mt-4">
-        <a href="{{ url_for('auth.teams') }}" class="btn btn-primary">
-            Browse Teams
-        </a>
     </div>
-
-</div>
+</section>
 {% endblock %}

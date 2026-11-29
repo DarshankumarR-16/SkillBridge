@@ -1,157 +1,829 @@
-```html
+
 {% extends "base.html" %}
 {% block title %}SkillBridge | Find your next project{% endblock %}
 
 {% block content %}
-<section class="hero py-5 py-lg-6">
+
+<style>
+  /* HERO PARTICLE BACKGROUND */
+  .hero.hero-modern {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hero-particle-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero.hero-modern > .container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-content,
+  .hero-visual {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-visual {
+    isolation: isolate;
+  }
+
+  /* Completely remove the old orbit circles */
+  .hero-visual .hero-orbit,
+  .hero-orbit.orbit-one,
+  .hero-orbit.orbit-two {
+    display: none !important;
+  }
+
+  .hero-visual .floating-chip {
+    position: absolute;
+    z-index: 3;
+  }
+
+  .hero-visual .hero-readiness-card {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-visual .hero-bottom-glow {
+    z-index: 1;
+  }
+
+  @media (max-width: 991px) {
+    .hero-particle-canvas {
+      opacity: 0.85;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .hero-particle-canvas {
+      opacity: 0.65;
+    }
+  }
+  .hero-smoke-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    background: rgba(157, 119, 255, 0.65);
+    box-shadow: 0 0 12px 4px rgba(157, 119, 255, 0.22);
+    transform: translate(-50%, -50%);
+    animation: smokeFade 1s ease-out forwards;
+}
+
+@keyframes smokeFade {
+    0% {
+        opacity: 0.65;
+        transform: translate(-50%, -50%) scale(1);
+        filter: blur(2px);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(4);
+        filter: blur(9px);
+    }
+}
+
+</style>
+
+<!-- HERO SECTION -->
+<section class="hero hero-modern py-5 py-lg-6">
+
+  <canvas
+    id="skillbridge-particle-canvas"
+    class="hero-particle-canvas"
+    aria-hidden="true">
+  </canvas>
+
   <div class="container py-4">
     <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="badge rounded-pill text-bg-light border mb-3">Student project companion</span>
-        <h1 class="display-4 fw-bold mb-3">Turn your skills into <span class="sb-highlight">real projects.</span></h1>
-        <p class="lead text-secondary mb-4">
+
+      <!-- LEFT HERO CONTENT -->
+      <div class="col-lg-6 hero-content">
+
+        <span class="hero-label">
+          <span class="hero-label-dot"></span>
+          YOUR STUDENT PROJECT COMPANION
+        </span>
+
+        <h1 class="hero-title">
+          Learn skills.<br>
+          Build <span class="sb-highlight">projects.</span><br>
+          Grow together.
+        </h1>
+
+        <p class="hero-description">
           Discover suitable software projects, identify skills to improve,
           plan your learning, and find teammates with complementary strengths.
         </p>
+
         <div class="d-flex flex-wrap gap-3">
-          <a class="btn btn-primary btn-lg" href="#projects">Explore projects</a>
-          <a class="btn btn-outline-secondary btn-lg" href="#skills">Explore skills</a>
+          <a class="btn btn-primary btn-lg hero-btn" href="#projects">
+            Explore projects →
+          </a>
+
+          <a class="btn btn-outline-secondary btn-lg hero-secondary-btn" href="#skills">
+            Explore skills
+          </a>
+        </div>
+
+        <div class="hero-caption mt-4">
+          <span>✦</span> Learn at your pace. Build at your level.
+        </div>
+
+      </div>
+
+      <!-- RIGHT HERO VISUAL -->
+      <div class="col-lg-6">
+        <div class="hero-visual">
+
+          <!-- Floating skill labels -->
+          <div class="floating-chip chip-python">🐍 Python</div>
+          <div class="floating-chip chip-ai">✦ AI & ML</div>
+          <div class="floating-chip chip-team">👥 Teamwork</div>
+
+          <!-- Learning readiness card -->
+          <div class="preview-card shadow-sm hero-readiness-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <div class="small text-secondary">YOUR LEARNING PATH</div>
+                <h2 class="h5 mb-0">Project readiness</h2>
+              </div>
+
+              <span class="status-dot" aria-label="Demo preview"></span>
+            </div>
+
+            <div class="skill-row">
+              <div class="d-flex justify-content-between">
+                <span>Python</span>
+                <span>Intermediate</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" style="width: 68%"></div>
+              </div>
+            </div>
+
+            <div class="skill-row">
+              <div class="d-flex justify-content-between">
+                <span>SQL</span>
+                <span>Basic</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" style="width: 38%"></div>
+              </div>
+            </div>
+
+            <div class="skill-row">
+              <div class="d-flex justify-content-between">
+                <span>Flask</span>
+                <span>Start learning</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" style="width: 12%"></div>
+              </div>
+            </div>
+
+            <p class="small text-secondary mb-0 mt-3">
+              Illustrative preview. Personalized readiness will be developed in a later phase.
+            </p>
+
+          </div>
+
+          <div class="hero-bottom-glow"></div>
+
         </div>
       </div>
 
-      <div class="col-lg-5">
-        <div class="preview-card shadow-sm">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-              <div class="small text-secondary">YOUR LEARNING PATH</div>
-              <h2 class="h5 mb-0">Project readiness</h2>
-            </div>
-            <span class="status-dot" aria-label="Demo preview"></span>
-          </div>
-
-          <div class="skill-row">
-            <div class="d-flex justify-content-between">
-              <span>Python</span><span>Intermediate</span>
-            </div>
-            <div class="progress"><div class="progress-bar" style="width: 68%"></div></div>
-          </div>
-
-          <div class="skill-row">
-            <div class="d-flex justify-content-between">
-              <span>SQL</span><span>Basic</span>
-            </div>
-            <div class="progress"><div class="progress-bar" style="width: 38%"></div></div>
-          </div>
-
-          <div class="skill-row">
-            <div class="d-flex justify-content-between">
-              <span>Flask</span><span>Start learning</span>
-            </div>
-            <div class="progress"><div class="progress-bar" style="width: 12%"></div></div>
-          </div>
-
-          <p class="small text-secondary mb-0 mt-3">
-            Illustrative preview. Personalized readiness will be developed in a later phase.
-          </p>
-        </div>
-      </div>
     </div>
   </div>
 </section>
 
+<!-- FEATURES SECTION -->
 <section id="features" class="container py-5">
-  <div class="text-center mb-4">
-    <div class="small text-primary fw-semibold text-uppercase">What you can do</div>
-    <h2 class="fw-bold">A clearer path from learning to building</h2>
+
+  <div class="text-center mb-5">
+
+    <div class="small text-primary fw-semibold text-uppercase">
+      What you can do
+    </div>
+
+    <h2 class="fw-bold section-heading">
+      A clearer path from learning to building
+    </h2>
+
+    <p class="text-secondary">
+      Everything you need to turn your knowledge into practical experience.
+    </p>
+
   </div>
 
   <div class="row g-4">
+
     <div class="col-md-6 col-lg-3">
       <article class="feature-card h-100">
         <div class="feature-icon">01</div>
         <h3 class="h5">Project matching</h3>
-        <p class="text-secondary mb-0">Rank project ideas using your skills, interests, and goals.</p>
+        <p class="text-secondary mb-0">
+          Rank project ideas using your skills, interests, and goals.
+        </p>
       </article>
     </div>
+
     <div class="col-md-6 col-lg-3">
       <article class="feature-card h-100">
         <div class="feature-icon">02</div>
         <h3 class="h5">Skill gap analysis</h3>
-        <p class="text-secondary mb-0">Understand which skills you need to strengthen.</p>
+        <p class="text-secondary mb-0">
+          Understand which skills you need to strengthen.
+        </p>
       </article>
     </div>
+
     <div class="col-md-6 col-lg-3">
       <article class="feature-card h-100">
         <div class="feature-icon">03</div>
         <h3 class="h5">Learning roadmap</h3>
-        <p class="text-secondary mb-0">Organize learning resources into manageable steps.</p>
+        <p class="text-secondary mb-0">
+          Organize learning resources into manageable steps.
+        </p>
       </article>
     </div>
+
     <div class="col-md-6 col-lg-3">
       <article class="feature-card h-100">
         <div class="feature-icon">04</div>
         <h3 class="h5">Team matching</h3>
-        <p class="text-secondary mb-0">Find collaborators who complement your technical skills.</p>
+        <p class="text-secondary mb-0">
+          Find collaborators who complement your technical skills.
+        </p>
       </article>
     </div>
+
   </div>
 </section>
 
-<!-- Projects loaded from the database -->
+<!-- PROJECTS SECTION -->
 <section id="projects" class="container py-5">
+
   <div class="mb-4">
-    <div class="small text-primary fw-semibold text-uppercase">Explore and build</div>
-    <h2 class="fw-bold">Sample projects</h2>
-    <p class="text-secondary">Project ideas currently available in SkillBridge.</p>
+    <div class="small text-primary fw-semibold text-uppercase">
+      Explore and build
+    </div>
+
+    <h2 class="fw-bold section-heading">
+      Sample projects
+    </h2>
+
+    <p class="text-secondary">
+      Project ideas currently available in SkillBridge.
+    </p>
   </div>
 
   <div class="row g-4">
+
     {% for project in projects %}
+
     <div class="col-md-6 col-lg-3">
-      <article class="feature-card h-100">
-        <span class="badge text-bg-light border mb-3">
-          {{ project.difficulty|title }}
-        </span>
-        <h3 class="h5">{{ project.title }}</h3>
-        <p class="text-secondary">{{ project.description or "Explore this project idea and the skills needed to build it." }}</p>
+      <article class="project-card h-100">
+
+        <div class="project-card-top">
+          <span class="project-number">
+            PROJECT {{ "%02d"|format(loop.index) }}
+          </span>
+
+          <span class="project-difficulty">
+            {{ project.difficulty|title }}
+          </span>
+        </div>
+
+        <div class="project-card-icon">✦</div>
+
+        <h3 class="project-title">
+          {{ project.title }}
+        </h3>
+
+        <p class="project-description">
+          {{ project.description or "Explore this project idea and the skills needed to build it." }}
+        </p>
+
         {% if project.category %}
-        <p class="small mb-0"><strong>Category:</strong> {{ project.category }}</p>
+        <div class="project-category">
+          <span>PROJECT CATEGORY</span>
+          <strong>{{ project.category }}</strong>
+        </div>
         {% endif %}
+
+        <div class="project-card-footer">
+          <span>SkillBridge Project</span>
+          <span class="project-arrow">↗</span>
+        </div>
+
       </article>
     </div>
+
     {% else %}
+
     <div class="col-12">
-      <p class="text-secondary">No active projects found. Please add projects to the database.</p>
+      <p class="text-secondary">
+        No active projects found. Please add projects to the database.
+      </p>
     </div>
+
     {% endfor %}
+
   </div>
 </section>
 
-<!-- Skills loaded from the database -->
+<!-- SKILLS SECTION -->
 <section id="skills" class="container py-5">
+
   <div class="mb-4">
-    <div class="small text-primary fw-semibold text-uppercase">Build your foundation</div>
-    <h2 class="fw-bold">Skills in our library</h2>
-    <p class="text-secondary">These skills are retrieved from your SkillBridge database.</p>
+    <div class="small text-primary fw-semibold text-uppercase">
+      Build your foundation
+    </div>
+
+    <h2 class="fw-bold section-heading">
+      Skills in our library
+    </h2>
+
+    <p class="text-secondary">
+      These skills are retrieved from your SkillBridge database.
+    </p>
   </div>
 
   <div class="row g-3">
+
     {% for skill in skills %}
+
     <div class="col-6 col-md-4 col-lg-3">
-      <div class="feature-card h-100">
-        <h3 class="h6 mb-2">{{ skill.name }}</h3>
-        <p class="small text-secondary mb-0">{{ skill.category|title }}</p>
+      <article class="feature-card skill-card h-100">
+
+        <div class="skill-card-symbol">✧</div>
+
+        <h3 class="h6 mb-2">
+          {{ skill.name }}
+        </h3>
+
+        <span class="skill-category">
+          {{ skill.category|title }}
+        </span>
+
         {% if skill.description %}
-        <p class="small mt-2 mb-0">{{ skill.description }}</p>
+        <p class="small mt-3 mb-0 text-secondary">
+          {{ skill.description }}
+        </p>
         {% endif %}
-      </div>
+
+      </article>
     </div>
+
     {% else %}
+
     <div class="col-12">
-      <p class="text-secondary">No skills found. Please add skills to the database.</p>
+      <p class="text-secondary">
+        No skills found. Please add skills to the database.
+      </p>
     </div>
+
     {% endfor %}
+
   </div>
 </section>
+
+<!-- INTERACTIVE 3D PARTICLE SPHERE -->
+<script>
+(() => {
+  const canvas = document.getElementById("skillbridge-particle-canvas");
+
+  if (!canvas || canvas.dataset.initialized === "true") return;
+
+  canvas.dataset.initialized = "true";
+
+  const hero = canvas.closest(".hero-modern");
+  const ctx = canvas.getContext("2d");
+
+  if (!hero || !ctx) return;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  let width = 0;
+  let height = 0;
+  let rotationY = 0;
+  let rotationX = -0.18;
+  let animationFrame = null;
+  let lastTime = 0;
+
+  const keyboard = {
+    left: false,
+    right: false,
+    up: false,
+    down: false
+  };
+
+  const mouse = {
+    x: -1000,
+    y: -1000,
+    active: false,
+    speed: 0,
+    previousX: -1000,
+    previousY: -1000
+  };
+
+  const PARTICLE_COUNT = window.innerWidth < 768 ? 1000 : 2600;
+  const particles = [];
+
+  const random = (min, max) =>
+    Math.random() * (max - min) + min;
+
+  // Generate a complete 3D sphere.
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const theta = Math.acos(1 - 2 * Math.random());
+    const phi = Math.random() * Math.PI * 2;
+
+    const x = Math.sin(theta) * Math.cos(phi);
+    const y = Math.sin(theta) * Math.sin(phi);
+    const z = Math.cos(theta);
+
+    const choice = Math.random();
+
+    particles.push({
+      x: x,
+      y: y,
+      z: z,
+
+      originalX: x,
+      originalY: y,
+      originalZ: z,
+
+      vx: 0,
+      vy: 0,
+      vz: 0,
+
+      phase: random(0, Math.PI * 2),
+      size: random(1.2, 2.5),
+      brightness: random(0.55, 1),
+
+      color: choice < 0.55
+        ? "violet"
+        : choice < 0.80
+          ? "blue"
+          : "pink"
+    });
+  }
+
+  // KEYBOARD CONTROLS
+  const keyMap = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    ArrowUp: "up",
+    ArrowDown: "down"
+  };
+
+  window.addEventListener("keydown", event => {
+    const direction = keyMap[event.key];
+
+    if (!direction) return;
+
+    event.preventDefault();
+    keyboard[direction] = true;
+  });
+
+  window.addEventListener("keyup", event => {
+    const direction = keyMap[event.key];
+
+    if (!direction) return;
+
+    keyboard[direction] = false;
+  });
+
+  window.addEventListener("blur", () => {
+    Object.keys(keyboard).forEach(key => {
+      keyboard[key] = false;
+    });
+  });
+
+  // CANVAS SIZE
+  function resizeCanvas() {
+    const rect = hero.getBoundingClientRect();
+
+    width = rect.width;
+    height = rect.height;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // MOUSE TRACKING
+  hero.addEventListener("pointermove", event => {
+    const rect = hero.getBoundingClientRect();
+
+    const nextX = event.clientX - rect.left;
+    const nextY = event.clientY - rect.top;
+
+    const dx = nextX - mouse.previousX;
+    const dy = nextY - mouse.previousY;
+
+    mouse.speed = Math.min(Math.hypot(dx, dy), 100);
+
+    mouse.previousX = nextX;
+    mouse.previousY = nextY;
+
+    mouse.x = nextX;
+    mouse.y = nextY;
+    mouse.active = true;
+  }, { passive: true });
+
+  hero.addEventListener("pointerleave", () => {
+    mouse.active = false;
+    mouse.speed = 0;
+  });
+
+  // 3D ROTATION
+  function rotatePoint(x, y, z, cosY, sinY, cosX, sinX) {
+    const rx = x * cosY - z * sinY;
+    const rz = x * sinY + z * cosY;
+
+    const ry = y * cosX - rz * sinX;
+    const finalZ = y * sinX + rz * cosX;
+
+    return {
+      x: rx,
+      y: ry,
+      z: finalZ
+    };
+  }
+
+  // DRAW PARTICLES
+  function draw(time) {
+    if (!width || !height) return;
+
+    const seconds = time * 0.001;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const centerX = width * 0.5;
+    const centerY = height * 0.5;
+
+    const scale = Math.min(width * 0.42, height * 0.82);
+
+    // Arrow-key rotation
+    const keyboardSpeed = 0.035;
+
+    if (keyboard.left) rotationY -= keyboardSpeed;
+    if (keyboard.right) rotationY += keyboardSpeed;
+    if (keyboard.up) rotationX -= keyboardSpeed;
+    if (keyboard.down) rotationX += keyboardSpeed;
+
+    // Automatic rotation
+    if (!reducedMotion && !keyboard.left && !keyboard.right) {
+      rotationY += 0.0015;
+    }
+
+    const cosY = Math.cos(rotationY);
+    const sinY = Math.sin(rotationY);
+    const cosX = Math.cos(rotationX);
+    const sinX = Math.sin(rotationX);
+
+    const interactionRadius = Math.max(width * 0.25, 150);
+
+    ctx.globalCompositeOperation = "lighter";
+
+    for (const p of particles) {
+
+      // Spring force: restore the original sphere shape.
+      p.vx += (p.originalX - p.x) * 0.035;
+      p.vy += (p.originalY - p.y) * 0.035;
+      p.vz += (p.originalZ - p.z) * 0.035;
+
+      // Gentle natural particle movement.
+      if (!reducedMotion) {
+        p.vx += Math.sin(seconds * 0.7 + p.phase) * 0.00012;
+        p.vy += Math.cos(seconds * 0.6 + p.phase) * 0.00012;
+      }
+
+      // Project current particle position.
+      const rotated = rotatePoint(
+        p.x, p.y, p.z,
+        cosY, sinY, cosX, sinX
+      );
+
+      const perspective = 1 / (1.8 + rotated.z * 0.35);
+
+      const screenX = centerX + rotated.x * scale * perspective;
+      const screenY = centerY + rotated.y * scale * perspective;
+
+      // STRONG MOUSE DEFORMATION
+      if (mouse.active && !reducedMotion) {
+        const dx = screenX - mouse.x;
+        const dy = screenY - mouse.y;
+
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < interactionRadius) {
+          const falloff = Math.pow(
+            1 - distance / interactionRadius,
+            2
+          );
+
+          const strength =
+            0.006 + Math.min(mouse.speed * 0.00012, 0.018);
+
+          const pushX =
+            (dx / (distance + 1)) * falloff * strength;
+
+          const pushY =
+            (dy / (distance + 1)) * falloff * strength;
+
+          // Convert pointer force into 3D particle movement.
+          const localZ = -pushY * sinX;
+          const localY = pushY * cosX;
+
+          p.vx += pushX * cosY + localZ * sinY;
+          p.vy += localY;
+          p.vz += -pushX * sinY + localZ * cosY;
+
+          // Ripple effect around the pointer.
+          const ripple =
+            Math.sin(distance * 0.055 - seconds * 5) *
+            falloff * 0.003;
+
+          p.vx += p.x * ripple;
+          p.vy += p.y * ripple;
+          p.vz += p.z * ripple;
+        }
+      }
+
+      // Smooth spring movement and damping.
+      p.vx *= 0.88;
+      p.vy *= 0.88;
+      p.vz *= 0.88;
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.z += p.vz;
+
+      // Prevent excessive particle displacement.
+      const length = Math.hypot(p.x, p.y, p.z);
+
+      if (length > 1.35) {
+        p.x = (p.x / length) * 1.35;
+        p.y = (p.y / length) * 1.35;
+        p.z = (p.z / length) * 1.35;
+      }
+
+      // Render the deformed 3D position.
+      const point = rotatePoint(
+        p.x, p.y, p.z,
+        cosY, sinY, cosX, sinX
+      );
+
+      const depth = 1 / (1.8 + point.z * 0.35);
+
+      const drawX = centerX + point.x * scale * depth;
+      const drawY = centerY + point.y * scale * depth;
+
+      const particleDepth = Math.max(
+        0.35,
+        1 + point.z * 0.25
+      );
+
+      const particleSize = p.size * particleDepth;
+
+      const alpha = Math.min(
+        1,
+        p.brightness * (0.75 + particleDepth * 0.25)
+      );
+
+      if (p.color === "violet") {
+        ctx.fillStyle = `rgba(133, 91, 220, ${alpha})`;
+      } else if (p.color === "blue") {
+        ctx.fillStyle = `rgba(91, 145, 245, ${alpha})`;
+      } else {
+        ctx.fillStyle = `rgba(226, 111, 190, ${alpha})`;
+      }
+
+      ctx.beginPath();
+      ctx.arc(
+        drawX,
+        drawY,
+        particleSize,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+
+    mouse.speed *= 0.94;
+  }
+
+  // ANIMATION LOOP
+  function animate(time) {
+    if (document.hidden) {
+      animationFrame = null;
+      return;
+    }
+
+    if (time - lastTime > 15 || !lastTime) {
+      draw(time);
+      lastTime = time;
+    }
+
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  // RESIZE OBSERVER
+  const observer = new ResizeObserver(() => {
+    resizeCanvas();
+    draw(performance.now());
+  });
+
+  observer.observe(hero);
+
+  resizeCanvas();
+
+  if (!reducedMotion) {
+    animationFrame = requestAnimationFrame(animate);
+  } else {
+    draw(performance.now());
+  }
+
+  // PAUSE WHEN THE PAGE IS HIDDEN
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
+    } else if (!reducedMotion && !animationFrame) {
+      lastTime = 0;
+      animationFrame = requestAnimationFrame(animate);
+    } else {
+      draw(performance.now());
+    }
+  });
+
+})();
+(() => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+
+    document.addEventListener("pointermove", event => {
+        const now = performance.now();
+
+        if (now - lastTime < 22) return;
+
+        const distance = Math.hypot(
+            event.clientX - lastX,
+            event.clientY - lastY
+        );
+
+        if (distance < 2) return;
+
+        const smoke = document.createElement("span");
+
+        smoke.className = "hero-smoke-cursor";
+
+        smoke.style.left = event.clientX + "px";
+        smoke.style.top = event.clientY + "px";
+
+        document.body.appendChild(smoke);
+
+        smoke.addEventListener("animationend", () => {
+            smoke.remove();
+        });
+
+        lastX = event.clientX;
+        lastY = event.clientY;
+        lastTime = now;
+    }, { passive: true });
+})();
+</script>
+
 {% endblock %}
-```

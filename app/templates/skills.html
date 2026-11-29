@@ -4,174 +4,411 @@
 {% block title %}My Skills | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
 
-    <div class="mb-4">
-        <h2>My Skills</h2>
-        <p class="text-muted">
-            Add your skills and select your proficiency level.
-        </p>
-    </div>
+<style>
+    .skills-page {
+        min-height: 75vh;
+        padding: 45px 15px 60px;
+        background: linear-gradient(135deg, #fff0f6, #f1edff, #eef5ff);
+        border-radius: 24px;
+    }
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show"
-                     role="alert">
-                    {{ message }}
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+    .skills-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-    <!-- Add a skill -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body p-4">
-            <h4 class="mb-3">Add a Skill</h4>
+    .skills-heading h2 {
+        color: #292548;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
 
-            {% if available_skills %}
-                <form method="POST"
-                      action="{{ url_for('auth.add_skill') }}">
+    .skills-heading p {
+        color: #77758e;
+        font-size: 16px;
+    }
 
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="{{ csrf_token() }}">
+    .skills-card {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 19px;
+        box-shadow: 0 10px 28px rgba(100, 80, 150, 0.09);
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
 
-                    <div class="mb-3">
-                        <label for="skill_id" class="form-label">
-                            Choose a skill
-                        </label>
+    .skills-card-body {
+        padding: 25px;
+    }
 
-                        <select class="form-select"
-                                id="skill_id"
-                                name="skill_id"
-                                required>
-                            <option value="">Select a skill</option>
+    .skills-card h4 {
+        color: #302b50;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
 
-                            {% for skill in available_skills %}
-                                <option value="{{ skill.id }}">
-                                    {{ skill.name }} ({{ skill.category }})
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
+    .skills-card .form-label {
+        color: #45405f;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
 
-                    <div class="mb-3">
-                        <label for="proficiency_level"
-                               class="form-label">
-                            Proficiency Level
-                        </label>
+    .skills-card .form-select {
+        padding: 11px 13px;
+        border: 1px solid #e3ddef;
+        border-radius: 11px;
+        background-color: white;
+    }
 
-                        <select class="form-select"
-                                id="proficiency_level"
-                                name="proficiency_level"
-                                required>
-                            <option value="1">1 - Beginner</option>
-                            <option value="2">2 - Basic</option>
-                            <option value="3">3 - Intermediate</option>
-                            <option value="4">4 - Advanced</option>
-                            <option value="5">5 - Expert</option>
-                        </select>
-                    </div>
+    .skills-card .form-select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
 
-                    <button type="submit" class="btn btn-primary">
-                        Add Skill
-                    </button>
-                </form>
-            {% else %}
-                <p class="mb-0">
-                    You have already added all available skills.
-                </p>
-            {% endif %}
+    .add-skill-btn {
+        border: none;
+        padding: 11px 22px;
+        border-radius: 11px;
+        color: white;
+        font-weight: 650;
+        background: linear-gradient(135deg, #ec4899, #8b5cf6);
+        transition: 0.3s ease;
+    }
+
+    .add-skill-btn:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(139, 92, 246, 0.2);
+    }
+
+    /* POPPED-OUT TABLE CONTAINER */
+    .skills-table-wrap {
+        background: #ffffff;
+        border: 1px solid #eee6f7;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(100, 75, 130, 0.12);
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .skills-table-wrap .table {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .skills-table thead th {
+        background: #f8f5ff;
+        color: #494263;
+        font-size: 13px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 15px;
+        border-bottom: 1px solid #eeeaf5;
+        white-space: nowrap;
+    }
+
+    .skills-table tbody td {
+        padding: 15px;
+        color: #56516f;
+        vertical-align: middle;
+        border-color: #f0edf6;
+        background-color: #ffffff;
+    }
+
+    /* REMOVE GREY BOOTSTRAP HOVER EFFECT */
+    .skills-table tbody tr:hover > * {
+        background-color: #ffffff !important;
+        color: #56516f;
+        box-shadow: none !important;
+    }
+
+    .skill-name {
+        color: #302b50;
+        font-weight: 700;
+    }
+
+    .proficiency-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        background: #f0eaff;
+        color: #8054cf;
+        font-size: 12px;
+        font-weight: 750;
+        margin-right: 5px;
+        white-space: nowrap;
+    }
+
+    .skill-edit-btn,
+    .skill-delete-btn {
+        border-radius: 9px;
+        font-weight: 600;
+        padding: 6px 13px;
+    }
+
+    .skill-edit-btn {
+        color: #8054cf;
+        border-color: #c4b5fd;
+    }
+
+    .skill-edit-btn:hover {
+        background: #8b5cf6;
+        color: white;
+        border-color: #8b5cf6;
+    }
+
+    .skills-empty {
+        text-align: center;
+        padding: 30px 15px;
+        color: #77758e;
+    }
+
+    .skills-empty-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .skills-back-btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 576px) {
+        .skills-page {
+            padding: 25px 12px;
+        }
+
+        .skills-card-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<section class="skills-page">
+
+    <div class="container">
+
+        <!-- PAGE HEADING -->
+        <div class="skills-heading">
+            <h2>💡 My Skills</h2>
+            <p>
+                Add your skills and select your proficiency level.
+            </p>
         </div>
-    </div>
 
-    <!-- Existing skills -->
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h4 class="mb-3">My Added Skills</h4>
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-            {% if user_skills %}
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th>Skill</th>
-                                <th>Category</th>
-                                <th>Proficiency</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+        <!-- ADD A SKILL -->
+        <div class="skills-card">
+            <div class="skills-card-body">
 
-                        <tbody>
-                            {% for user_skill, skill in user_skills %}
+                <h4>✨ Add a Skill</h4>
+
+                {% if available_skills %}
+
+                    <form method="POST"
+                          action="{{ url_for('auth.add_skill') }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-5">
+                                <label for="skill_id" class="form-label">
+                                    Choose a skill
+                                </label>
+
+                                <select class="form-select"
+                                        id="skill_id"
+                                        name="skill_id"
+                                        required>
+
+                                    <option value="">Select a skill</option>
+
+                                    {% for skill in available_skills %}
+                                        <option value="{{ skill.id }}">
+                                            {{ skill.name }} ({{ skill.category }})
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label for="proficiency_level"
+                                       class="form-label">
+                                    Proficiency Level
+                                </label>
+
+                                <select class="form-select"
+                                        id="proficiency_level"
+                                        name="proficiency_level"
+                                        required>
+
+                                    <option value="1">1 - Beginner</option>
+                                    <option value="2">2 - Basic</option>
+                                    <option value="3">3 - Intermediate</option>
+                                    <option value="4">4 - Advanced</option>
+                                    <option value="5">5 - Expert</option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit"
+                                        class="add-skill-btn w-100">
+                                    Add Skill
+                                </button>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        You have already added all available skills.
+                    </p>
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- MY ADDED SKILLS -->
+        <div class="skills-card">
+
+            <div class="skills-card-body">
+
+                <h4>📋 My Added Skills</h4>
+
+                {% if user_skills %}
+
+                    <div class="table-responsive skills-table-wrap">
+
+                        <table class="table align-middle skills-table">
+
+                            <thead>
                                 <tr>
-                                    <td>{{ skill.name }}</td>
-                                    <td>{{ skill.category }}</td>
-
-                                    <td>
-                                        <span class="badge text-bg-primary">
-                                            {{ user_skill.proficiency_level }}/5
-                                        </span>
-
-                                        {% if user_skill.proficiency_level == 1 %}
-                                            Beginner
-                                        {% elif user_skill.proficiency_level == 2 %}
-                                            Basic
-                                        {% elif user_skill.proficiency_level == 3 %}
-                                            Intermediate
-                                        {% elif user_skill.proficiency_level == 4 %}
-                                            Advanced
-                                        {% else %}
-                                            Expert
-                                        {% endif %}
-                                    </td>
-
-                                    <td>
-                                        <a href="{{ url_for('auth.edit_skill', skill_id=user_skill.skill_id) }}"
-                                           class="btn btn-sm btn-outline-primary me-1">
-                                            Edit
-                                        </a>
-
-                                        <form method="POST"
-                                              action="{{ url_for('auth.delete_skill', skill_id=user_skill.skill_id) }}"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to remove this skill?');">
-
-                                            <input type="hidden"
-                                                   name="csrf_token"
-                                                   value="{{ csrf_token() }}">
-
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </td>
+                                    <th>Skill</th>
+                                    <th>Category</th>
+                                    <th>Proficiency</th>
+                                    <th>Actions</th>
                                 </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% else %}
-                <p class="text-muted mb-0">
-                    You haven't added any skills yet. Use the form above
-                    to add your first skill.
-                </p>
-            {% endif %}
+                            </thead>
+
+                            <tbody>
+
+                                {% for user_skill, skill in user_skills %}
+
+                                    <tr>
+
+                                        <td>
+                                            <span class="skill-name">
+                                                {{ skill.name }}
+                                            </span>
+                                        </td>
+
+                                        <td>{{ skill.category }}</td>
+
+                                        <td>
+
+                                            <span class="proficiency-badge">
+                                                {{ user_skill.proficiency_level }}/5
+                                            </span>
+
+                                            {% if user_skill.proficiency_level == 1 %}
+                                                Beginner
+                                            {% elif user_skill.proficiency_level == 2 %}
+                                                Basic
+                                            {% elif user_skill.proficiency_level == 3 %}
+                                                Intermediate
+                                            {% elif user_skill.proficiency_level == 4 %}
+                                                Advanced
+                                            {% else %}
+                                                Expert
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+
+                                            <a href="{{ url_for('auth.edit_skill', skill_id=user_skill.skill_id) }}"
+                                               class="btn btn-sm btn-outline-primary skill-edit-btn me-1">
+                                                Edit
+                                            </a>
+
+                                            <form method="POST"
+                                                  action="{{ url_for('auth.delete_skill', skill_id=user_skill.skill_id) }}"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Are you sure you want to remove this skill?');">
+
+                                                <input type="hidden"
+                                                       name="csrf_token"
+                                                       value="{{ csrf_token() }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger skill-delete-btn">
+                                                    Delete
+                                                </button>
+
+                                            </form>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="text-muted mb-0">
+                        You haven't added any skills yet. Use the form above
+                        to add your first skill.
+                    </p>
+
+                {% endif %}
+
+            </div>
         </div>
+
+        <!-- BACK BUTTON -->
+        <div class="mt-3">
+            <a href="{{ url_for('index') }}"
+               class="btn btn-outline-secondary skills-back-btn">
+                Back to Dashboard
+            </a>
+        </div>
+
     </div>
 
-    <div class="mt-3">
-        <a href="{{ url_for('index') }}"
-           class="btn btn-outline-secondary">
-            Back to Dashboard
-        </a>
-    </div>
+</section>
 
-</div>
 {% endblock %}

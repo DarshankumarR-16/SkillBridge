@@ -1,103 +1,129 @@
-```html
+
 {% extends "base.html" %}
 
 {% block title %}Team Collaboration | SkillBridge{% endblock %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
+<section class="browse-teams-page py-5">
+    <div class="container">
 
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <div>
-            <h2>Team Collaboration</h2>
-            <p class="text-muted">
-                Find teams, collaborate with students, and build projects together.
-            </p>
+        <!-- PAGE HEADER -->
+        <div class="browse-teams-heading mb-5">
+            <div>
+                <span class="browse-teams-eyebrow">BUILD TOGETHER</span>
+                <h1>Find Your Dream Team</h1>
+                <p>Connect with talented students, share ideas and build amazing projects together.</p>
+            </div>
+
+            <a href="{{ url_for('auth.create_team') }}"
+               class="create-team-btn">
+                + Create Team
+            </a>
         </div>
 
-        <a href="{{ url_for('auth.create_team') }}" class="btn btn-primary">
-            + Create Team
-        </a>
-    </div>
+        <!-- TEAM LIST -->
+        {% if teams %}
 
-    {% if teams %}
-        <div class="row">
+        <div class="browse-section-heading mb-4">
+            <div>
+                <span>EXPLORE OPPORTUNITIES</span>
+                <h2>Discover Teams</h2>
+            </div>
+            <span class="browse-team-count">{{ teams|length }} Teams</span>
+        </div>
+
+        <div class="row g-4">
+
             {% for item in teams %}
                 {% set team = item.team %}
                 {% set project = item.project %}
                 {% set member_count = item.member_count %}
                 {% set is_full = item.is_full %}
 
-                <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body d-flex flex-column">
+                <div class="col-md-6 col-lg-4">
 
-                            <h5 class="card-title">{{ team.name }}</h5>
+                    <article class="browse-team-card h-100">
 
-                            <p class="card-text">
-                                {{ team.description or "No description provided." }}
-                            </p>
-
-                            <p>
-                                <strong>Project:</strong>
-                                {{ project.title if project else "Not specified" }}
-                            </p>
-
-                            <p>
-                                <strong>Team members:</strong>
-                                {{ member_count }} / {{ team.max_members }}
-                            </p>
+                        <!-- CARD HEADER -->
+                        <div class="browse-team-card-header">
+                            <div class="browse-team-icon">👥</div>
 
                             {% if is_full %}
-                                <span class="badge bg-danger align-self-start mb-2">
-                                    Team Full
-                                </span>
+                                <span class="browse-team-status status-full">Team Full</span>
+                            {% elif team.status == "open" %}
+                                <span class="browse-team-status status-open">● Open</span>
                             {% else %}
-                                <span class="badge bg-success align-self-start mb-2">
-                                    Seats Available
+                                <span class="browse-team-status status-closed">
+                                    {{ team.status|title }}
                                 </span>
                             {% endif %}
+                        </div>
 
-                            <p>
-                                <strong>Team creator:</strong>
+                        <!-- TEAM DETAILS -->
+                        <h3>{{ team.name }}</h3>
+
+                        <p class="browse-team-description">
+                            {{ team.description or "No description provided." }}
+                        </p>
+
+                        <div class="browse-team-project">
+                            <span>PROJECT</span>
+                            <strong>
+                                {{ project.title if project else "Not specified" }}
+                            </strong>
+                        </div>
+
+                        <!-- TEAM CAPACITY -->
+                        <div class="browse-team-capacity">
+                            <div class="capacity-label">
+                                <span>Team Members</span>
+                                <strong>{{ member_count }} / {{ team.max_members }}</strong>
+                            </div>
+
+                            <div class="capacity-track">
+                                <progress
+                                    class="capacity-progress"
+                                    value="{{ member_count }}"
+                                    max="{{ team.max_members if team.max_members else 1 }}">
+                                </progress>
+                            </div>
+                        </div>
+
+                        <!-- TEAM CREATOR -->
+                        <div class="browse-team-creator">
+                            <span>CREATED BY</span>
+                            <strong>
                                 {% if team.created_by == current_user_id %}
                                     You
                                 {% else %}
                                     Student
                                 {% endif %}
-                            </p>
+                            </strong>
+                        </div>
 
-                            <div class="mb-3">
-                                {% if team.status == "open" %}
-                                    <span class="badge bg-success">Open</span>
-                                {% else %}
-                                    <span class="badge bg-secondary">
-                                        {{ team.status|title }}
-                                    </span>
-                                {% endif %}
-                            </div>
+                        <!-- ACTIONS -->
+                        <div class="browse-team-actions">
 
                             {% if team.created_by == current_user_id %}
 
-                                <p class="text-muted">
+                                <p class="team-owner-note">
                                     You created this team.
                                 </p>
 
-                                <div class="d-flex gap-2 flex-wrap mt-auto">
-                                    <a href="{{ url_for('auth.team_join_requests', team_id=team.id) }}"
-                                       class="btn btn-outline-primary btn-sm">
-                                        View Join Requests
-                                    </a>
+                                <a href="{{ url_for('auth.team_join_requests', team_id=team.id) }}"
+                                   class="team-owner-btn">
+                                    View Join Requests
+                                </a>
 
-                                    <a href="{{ url_for('auth.team_members', team_id=team.id) }}"
-                                       class="btn btn-outline-success btn-sm">
-                                        View Members
-                                    </a>
-                                </div>
+                                <a href="{{ url_for('auth.team_members', team_id=team.id) }}"
+                                   class="team-members-btn">
+                                    View Members →
+                                </a>
 
                             {% elif is_full or team.status != "open" %}
 
                                 <button type="button"
-                                        class="btn btn-secondary btn-sm mt-auto"
+                                        class="team-unavailable-btn"
                                         disabled>
                                     {% if is_full %}
                                         Team Full
@@ -109,50 +135,57 @@
                             {% else %}
 
                                 <form method="POST"
-                                      action="{{ url_for('auth.join_team', team_id=team.id) }}"
-                                      class="mt-auto">
+                                      action="{{ url_for('auth.join_team', team_id=team.id) }}">
 
                                     <input type="hidden"
                                            name="csrf_token"
                                            value="{{ csrf_token() }}">
 
-                                    <div class="mb-2">
-                                        <label for="message-{{ team.id }}"
-                                               class="form-label">
-                                            Message (optional)
-                                        </label>
+                                    <label for="message-{{ team.id }}">
+                                        Your Message <span>(Optional)</span>
+                                    </label>
 
-                                        <textarea
-                                            id="message-{{ team.id }}"
-                                            name="message"
-                                            class="form-control"
-                                            rows="2"
-                                            maxlength="1000"
-                                            placeholder="Why would you like to join?"></textarea>
-                                    </div>
+                                    <textarea
+                                        id="message-{{ team.id }}"
+                                        name="message"
+                                        rows="2"
+                                        maxlength="1000"
+                                        placeholder="Why would you like to join this team?"></textarea>
 
                                     <button type="submit"
-                                            class="btn btn-primary btn-sm">
-                                        Request to Join
+                                            class="team-request-btn">
+                                        Request to Join →
                                     </button>
+
                                 </form>
 
                             {% endif %}
 
                         </div>
-                    </div>
+
+                    </article>
+
                 </div>
             {% endfor %}
+
         </div>
 
-    {% else %}
+        {% else %}
 
-        <div class="alert alert-info">
-            No active teams are available yet. Create a team to get started!
+        <!-- EMPTY STATE -->
+        <div class="browse-teams-empty">
+            <div>🚀</div>
+            <h2>No teams available yet</h2>
+            <p>Be the first to create a team and start building something amazing!</p>
+
+            <a href="{{ url_for('auth.create_team') }}"
+               class="create-team-btn">
+                Create Your First Team →
+            </a>
         </div>
 
-    {% endif %}
+        {% endif %}
 
-</div>
+    </div>
+</section>
 {% endblock %}
-```
